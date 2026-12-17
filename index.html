@@ -368,9 +368,9 @@
       <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div>
-            <h2 class="text-lg font-bold text-navy-900">Capaian Kompetensi Mata Pelajaran &amp; Upload Deskripsi</h2>
+            <h2 class="text-lg font-bold text-navy-900">Capaian Kompetensi Kurikulum Merdeka &amp; Upload Deskripsi</h2>
             <p class="text-xs text-slate-500">
-              Deskripsi disesuaikan dengan nilai siswa (&ge;90 Sangat Baik, 80–89 Baik, 70–79 Cukup, &lt;70 Perlu Pendampingan) dan otomatis menyaring kata <strong>"mampu"</strong>.
+              Disusun berdasarkan Materi / Tujuan Pembelajaran (TP) dan nilai akhir peserta didik dengan bahasa positif, konstruktif, dan memotivasi sesuai Panduan Pembelajaran &amp; Asesmen Kurikulum Merdeka.
             </p>
           </div>
           <label class="inline-flex items-center gap-2 text-xs font-semibold text-navy-900 bg-slate-100 px-3 py-2 rounded-xl cursor-pointer">
@@ -384,7 +384,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <span class="font-bold text-navy-900 block">Upload File Deskripsi Rapor (.xlsx / .xls / .csv / .txt)</span>
-              <span class="text-slate-500">Mendukung kolom deskripsi per siswa/mapel atau tingkatan ("sudah mampu / cukup mampu / kurang mampu" dipisah tanda <code>|</code> atau <code>/</code>).</span>
+              <span class="text-slate-500">Mendukung kolom deskripsi per siswa/mapel atau tingkatan dipisah tanda <code>|</code> atau <code>/</code>.</span>
             </div>
             <label class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-900 font-bold cursor-pointer transition">
               Pilih File Deskripsi
@@ -409,7 +409,7 @@
             <div class="md:col-span-3 flex items-center justify-between pt-1 gap-2">
               <span id="descPreviewSample" class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg truncate max-w-2xl"></span>
               <button onclick="applyUploadedDescriptions()" class="px-4 py-2 rounded-xl bg-navy-900 text-gold-400 font-bold hover:bg-navy-800 shrink-0">
-                Terapkan Sesuai Nilai &amp; Anti "Mampu"
+                Terapkan Sesuai Nilai &amp; Kurikulum Merdeka
               </button>
             </div>
           </div>
@@ -419,7 +419,7 @@
 
         <div class="flex flex-wrap gap-3 pt-2">
           <button onclick="generateAllDescriptions()" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-semibold text-xs sm:text-sm">
-            Generate Capaian Sesuai Nilai
+            Generate Capaian Kurikulum Merdeka
           </button>
           <button onclick="cleanExistingDescriptionsMampu()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-navy-900 font-bold text-xs sm:text-sm">
             Selaraskan Semua Deskripsi dengan Nilai
@@ -495,7 +495,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "RAPORKU_AI_STATE_V17";
+    const STORAGE_KEY = "RAPORKU_AI_STATE_V18_KM";
 
     const DEFAULT_SUBJECTS = [
       "MATEMATIKA",
@@ -598,13 +598,36 @@
       );
     }
 
-    // Menyesuaikan deskripsi agar selaras dengan nilai siswa & menghapus/mengganti kata "mampu"
+    // Penyusunan deskripsi Capaian Kompetensi sesuai prinsip Kurikulum Merdeka:
+    // memuat capaian pada TP/materi & arah penguatan/peningkatan dengan kalimat positif & memotivasi.
+    function buildKurikulumMerdekaDescription(studentName, subject, score) {
+      const numScore = Number(score);
+      const validScore = isNaN(numScore) ? 85 : numScore;
+      const meta = state.subjectMeta[subject] || {};
+      const subjectLabel = subject || "mata pelajaran ini";
+      const focusArea = meta.tp
+        ? `tujuan pembelajaran ${meta.tp}${meta.topic ? ` pada materi ${meta.topic}` : ""}`
+        : meta.topic
+        ? `capaian pembelajaran pada materi ${meta.topic}`
+        : `capaian pembelajaran pada ${subjectLabel}`;
+
+      if (validScore >= 90) {
+        return `Menunjukkan penguasaan yang sangat baik terhadap ${focusArea}; konsisten dalam menerapkan pemahaman dan perlu mempertahankan semangat belajar serta berbagi praktik baik di kelas.`;
+      }
+      if (validScore >= 80) {
+        return `Menunjukkan penguasaan yang baik terhadap ${focusArea}; perlu penguatan pada pendalaman dan ketelitian analisis lanjutan agar capaian kompetensi semakin optimal.`;
+      }
+      if (validScore >= 70) {
+        return `Menunjukkan pemahaman dasar yang cukup baik terhadap ${focusArea}; perlu peningkatan latihan mandiri secara rutin agar penguasaan konsep semakin mantap.`;
+      }
+      return `Menunjukkan usaha belajar pada ${focusArea}; perlu pendampingan dan latihan terarah secara berkelanjutan agar capaian kompetensi berkembang lebih baik.`;
+    }
+
     function normalizeDescriptionForScore(rawText, score = 85, studentName = "", subject = "") {
       const numScore = Number(score);
       const validScore = isNaN(numScore) ? 85 : numScore;
       let text = String(rawText || "").trim();
 
-      // Jika teks memiliki opsi bertingkat dipisah tanda '|' atau '/', pilih sesuai nilai siswa
       if (text.includes("|") || text.includes("/")) {
         const sep = text.includes("|") ? "|" : "/";
         const parts = text.split(sep).map((p) => p.trim()).filter(Boolean);
@@ -618,41 +641,40 @@
       }
 
       if (!text) {
-        return buildSmartDescription(studentName || "Peserta didik", subject || "mata pelajaran", validScore);
+        return buildKurikulumMerdekaDescription(studentName, subject, validScore);
       }
 
-      // Sesuaikan frasa tingkatan "sudah mampu / cukup mampu / kurang mampu / kurang mapu" dengan nilai siswa
-      const isKurangLevel = /\b(kurang\s+(mampu|mapu)|belum\s+(mampu|mapu))\b/i.test(text);
+      const isKurangLevel = /\b(kurang\s+(mampu|mapu)|belum\s+(mampu|mapu)|perlu\s+bimbingan\s+khusus)\b/i.test(text);
       const isCukupLevel = /\bcukup\s+(mampu|mapu)\b/i.test(text);
       const isSudahLevel = /\b(sudah|sangat)\s+(mampu|mapu)\b/i.test(text);
 
       if (validScore >= 90 && (isKurangLevel || isCukupLevel)) {
-        return buildSmartDescription(studentName || "Peserta didik", subject || "mata pelajaran", validScore);
+        return buildKurikulumMerdekaDescription(studentName, subject, validScore);
       }
       if (validScore >= 80 && isKurangLevel) {
-        return buildSmartDescription(studentName || "Peserta didik", subject || "mata pelajaran", validScore);
+        return buildKurikulumMerdekaDescription(studentName, subject, validScore);
       }
       if (validScore < 70 && (isSudahLevel || isCukupLevel)) {
-        return buildSmartDescription(studentName || "Peserta didik", subject || "mata pelajaran", validScore);
+        return buildKurikulumMerdekaDescription(studentName, subject, validScore);
       }
 
       const phraseByScore =
         validScore >= 90
-          ? "sudah menguasai dengan sangat baik"
+          ? "menunjukkan penguasaan yang sangat baik"
           : validScore >= 80
-          ? "sudah menguasai dengan baik"
+          ? "menunjukkan penguasaan yang baik"
           : validScore >= 70
-          ? "sudah memahami dasar dengan cukup baik"
+          ? "menunjukkan pemahaman dasar yang cukup baik"
           : "menunjukkan usaha belajar dan perlu pendampingan";
 
       const verbByScore =
         validScore >= 90
-          ? "sudah menguasai"
+          ? "menguasai dengan sangat baik"
           : validScore >= 80
-          ? "sudah menguasai"
+          ? "menguasai dengan baik"
           : validScore >= 70
-          ? "sudah memahami dasar"
-          : "perlu pendampingan dalam";
+          ? "memahami dasar dengan cukup baik"
+          : "memerlukan pendampingan dalam";
 
       text = text
         .replace(/\b(sudah|sangat|cukup|kurang|belum)\s+(mampu|mapu)\b/gi, phraseByScore)
@@ -1205,21 +1227,6 @@
       saveState();
     }
 
-    function buildSmartDescription(studentName, subject, score) {
-      const meta = state.subjectMeta[subject] || {};
-      const ctx = meta.topic ? ` pada materi ${meta.topic}${meta.tp ? ` (${meta.tp})` : ""}` : (meta.tp ? ` pada ${meta.tp}` : "");
-      if (score >= 90) {
-        return `${studentName} sudah menguasai${ctx} dengan sangat baik; terus pertahankan semangat belajar dan berbagi wawasan positif di kelas.`;
-      }
-      if (score >= 80) {
-        return `${studentName} sudah menguasai${ctx} dengan baik, serta berpeluang meningkatkan ketelitian pada analisis lanjutan agar capaian semakin optimal.`;
-      }
-      if (score >= 70) {
-        return `${studentName} sudah memahami dasar${ctx} dengan cukup baik, dan perlu meningkatkan latihan mandiri secara rutin agar penguasaan semakin mantap.`;
-      }
-      return `${studentName} telah menunjukkan usaha belajar${ctx}, dan perlu meningkatkan pendampingan serta latihan terarah agar capaian kompetensi berkembang lebih baik.`;
-    }
-
     function handleDescriptionFileUpload(event) {
       const file = event.target.files?.[0];
       if (!file) return;
@@ -1359,7 +1366,7 @@
       saveState();
       renderMasterSubjects();
       renderDescriptionsList();
-      showToast(`${updatedCount} deskripsi diterapkan sesuai nilai masing-masing siswa.`);
+      showToast(`${updatedCount} deskripsi diterapkan sesuai nilai dan Kurikulum Merdeka.`);
     }
 
     function cleanExistingDescriptionsMampu() {
@@ -1370,7 +1377,7 @@
         Object.entries(st.grades || {})
           .filter(([sub]) => !isSummaryRowLabel(sub))
           .forEach(([sub, score]) => {
-            const current = st.descriptions[sub] || buildSmartDescription(st.name, sub, Number(score));
+            const current = st.descriptions[sub] || buildKurikulumMerdekaDescription(st.name, sub, Number(score));
             const next = normalizeDescriptionForScore(current, Number(score), st.name, sub);
             if (next !== current || !st.descriptions[sub]) {
               st.descriptions[sub] = next;
@@ -1391,13 +1398,13 @@
         Object.entries(st.grades || {})
           .filter(([sub]) => !isSummaryRowLabel(sub))
           .forEach(([sub, val]) => {
-            const raw = buildSmartDescription(st.name, sub, Number(val));
+            const raw = buildKurikulumMerdekaDescription(st.name, sub, Number(val));
             st.descriptions[sub] = filterMampu ? normalizeDescriptionForScore(raw, Number(val), st.name, sub) : raw;
           });
       });
       saveState();
       renderDescriptionsList();
-      showToast("Capaian kompetensi seluruh peserta didik digenerate sesuai nilai.");
+      showToast("Capaian kompetensi Kurikulum Merdeka seluruh peserta didik berhasil dibuat.");
     }
 
     function approveAllDescriptions() {
@@ -1434,7 +1441,7 @@
             </div>
             <div class="space-y-2 text-xs">
               ${entries.map(([sub, score]) => {
-                const baseDesc = st.descriptions?.[sub] || buildSmartDescription(st.name, sub, Number(score));
+                const baseDesc = st.descriptions?.[sub] || buildKurikulumMerdekaDescription(st.name, sub, Number(score));
                 const desc = filterMampu ? normalizeDescriptionForScore(baseDesc, Number(score), st.name, sub) : baseDesc;
                 const isApproved = !!st.approved?.[sub];
                 return `
@@ -1626,7 +1633,7 @@
 
       const gradeEntries = Object.entries(st.grades || {}).filter(([sub]) => !isSummaryRowLabel(sub));
       const mainRows = gradeEntries.map(([sub, val], idx) => {
-        const rawDesc = st.descriptions?.[sub] || buildSmartDescription(st.name, sub, Number(val));
+        const rawDesc = st.descriptions?.[sub] || buildKurikulumMerdekaDescription(st.name, sub, Number(val));
         const finalDesc = filterMampu ? normalizeDescriptionForScore(rawDesc, Number(val), st.name, sub) : rawDesc;
         return [
           String(idx + 1),
