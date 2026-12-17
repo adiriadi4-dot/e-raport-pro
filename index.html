@@ -448,7 +448,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "RAPORKU_AI_STATE_V14";
+    const STORAGE_KEY = "RAPORKU_AI_STATE_V15";
 
     const DEFAULT_SUBJECTS = [
       "MATEMATIKA",
@@ -1273,7 +1273,6 @@
       });
     }
 
-    // Watermark lebih besar (135 mm di tengah halaman A4)
     function drawBwWatermarkOnPage(doc, bwLogoDataUrl) {
       if (!bwLogoDataUrl) return;
       const pageWidth = doc.internal.pageSize.getWidth();
@@ -1418,14 +1417,13 @@
       });
 
       yCursor = (doc.lastAutoTable?.finalY || yCursor) + 4.5;
-      // Pastikan seluruh blok absensi + wali murid/wali kelas + kepala sekolah muat rapi tanpa terpotong
-      if (yCursor > 198) {
+      if (yCursor > 192) {
         doc.addPage();
         yCursor = 18;
       }
 
       const att = st.attendance || { sick: 0, permit: 0, absent: 0 };
-      doc.autoTable({
+      const attTable = doc.autoTable({
         startY: yCursor,
         margin: { left: 14 },
         tableWidth: 52,
@@ -1460,7 +1458,7 @@
         ? `"${st.homeroomNote}"`
         : "Teruslah bersemangat belajar dan kembangkan potensi dirimu dengan penuh percaya diri.";
 
-      doc.autoTable({
+      const noteTable = doc.autoTable({
         startY: yCursor,
         margin: { left: 70 },
         tableWidth: 112,
@@ -1485,17 +1483,19 @@
         },
       });
 
-      // Baris sejajar kiri & kanan: Orang Tua/Wali (Kiri) & Wali Kelas (Kanan)
-      const upperBlockBottom = Math.max(doc.lastAutoTable?.finalY || yCursor + 22, yCursor + 22);
-      const rowTopY = upperBlockBottom + 5;
+      // Jarak lega (11 mm) di bawah tabel agar Orang Tua/Wali tidak menempel pada garis tabel
+      const attBottom = doc.lastAutoTable?.finalY || yCursor + 22;
+      const upperBlockBottom = Math.max(attBottom, noteTable?.finalY || yCursor + 22);
+      const rowTopY = upperBlockBottom + 11;
 
       doc.setFont("helvetica", "normal");
       doc.setFontSize(8);
 
-      // Kiri: Orang Tua/Wali
-      doc.text("Mengetahui,", 18, rowTopY);
-      doc.text("Orang Tua/Wali", 18, rowTopY + 4.2);
-      doc.text("______________________", 18, rowTopY + 21);
+      // Kiri: Orang Tua/Wali (sejajar dengan baris label kanan)
+      const leftLabelStartY = state.school.reportDatePlace ? rowTopY + 4.2 : rowTopY;
+      doc.text("Mengetahui,", 18, leftLabelStartY);
+      doc.text("Orang Tua/Wali", 18, leftLabelStartY + 4.2);
+      doc.text("______________________", 18, rowTopY + 23);
 
       // Kanan: Tanggal & Wali Kelas
       const rightSignX = 130;
@@ -1505,14 +1505,14 @@
         waliCursorY += 4.2;
       }
       doc.text("Wali Kelas", rightSignX, waliCursorY);
-      const waliNameY = rowTopY + 21;
+      const waliNameY = rowTopY + 23;
       doc.setFont("helvetica", "bold");
       doc.text(cls.homeroomName || "______________________", rightSignX, waliNameY);
       doc.setFont("helvetica", "normal");
       doc.text(`NIP : ${cls.homeroomNip || ""}`, rightSignX, waliNameY + 4.2);
 
-      // Bawah (Tengah/Bawah): Kepala Sekolah
-      const kepsekY = waliNameY + 11;
+      // Bawah: Kepala Sekolah
+      const kepsekY = waliNameY + 11.5;
       const kepsekX = 82;
       doc.text("Mengetahui,", kepsekX, kepsekY);
       doc.text("Kepala Sekolah", kepsekX, kepsekY + 4.2);
