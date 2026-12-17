@@ -59,7 +59,7 @@
 
       <div class="flex flex-wrap items-center gap-2 text-xs">
         <span id="periodBadge" class="px-3 py-1.5 rounded-full bg-navy-800 text-gold-400 border border-gold-500/30 font-medium">
-          TA 2026/2027 • I (satu)
+          TA 2026/2027 • I (satu) / Ganjil
         </span>
         <button onclick="exportBackupJSON()" class="px-3 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-slate-200 border border-white/10 transition">
           Backup JSON
@@ -100,6 +100,7 @@
           <span class="font-bold text-navy-900">Filter Kelas &amp; Jurusan:</span>
           <select id="dashboardClassFilter" onchange="onClassFilterChanged(this.value)" class="rounded-lg border border-slate-300 px-3 py-1.5 bg-white font-semibold text-navy-900"></select>
           <span id="activeHomeroomBadge" class="px-2.5 py-1 rounded-full bg-navy-50 text-navy-800 border border-navy-100"></span>
+          <span id="semesterModeBadge" class="px-2.5 py-1 rounded-full bg-gold-100 text-navy-900 border border-gold-400/50 font-semibold"></span>
         </div>
         <div class="flex items-center gap-3">
           <span class="text-slate-500">Total Kelas: <strong id="statTotalClasses" class="text-navy-900">0</strong></span>
@@ -149,8 +150,8 @@
     <section id="tab-school" class="tab-content hidden space-y-6">
       <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
         <div class="border-b border-slate-100 pb-3">
-          <h2 class="text-lg font-bold text-navy-900">Identitas Satuan Pendidikan &amp; Tahun Pelajaran</h2>
-          <p class="text-xs text-slate-500">Pelaporan berbasis capaian kompetensi per fase (Fase E kelas X &amp; Fase F kelas XI–XII), logo watermark hitam putih, dan tanggal penerbitan rapor.</p>
+          <h2 class="text-lg font-bold text-navy-900">Identitas Satuan Pendidikan, Semester &amp; Tahun Pelajaran</h2>
+          <p class="text-xs text-slate-500">Semester 1 (Ganjil) fokus pada capaian tengah/akhir semester ganjil; Semester 2 (Genap) memuat keputusan kenaikan kelas / kelulusan serta rekap akhir tahun.</p>
         </div>
 
         <div class="grid md:grid-cols-2 gap-4 text-sm">
@@ -175,11 +176,10 @@
             <input id="academicYear" type="text" value="2026/2027" class="w-full rounded-xl border-slate-300 border px-3.5 py-2" />
           </div>
           <div>
-            <label class="block font-medium text-slate-700 mb-1">Semester</label>
-            <select id="semester" class="w-full rounded-xl border-slate-300 border px-3.5 py-2 bg-white">
-              <option value="I (satu)">I (satu)</option>
-              <option value="I (satu) / Ganjil">I (satu) / Ganjil</option>
-              <option value="II (dua) / Genap">II (dua) / Genap</option>
+            <label class="block font-medium text-slate-700 mb-1">Semester (Semester 1 / Ganjil vs Semester 2 / Genap)</label>
+            <select id="semester" onchange="onSemesterSelectChanged(this.value)" class="w-full rounded-xl border-slate-300 border px-3.5 py-2 bg-white">
+              <option value="I (satu) / Ganjil">Semester 1 — I (satu) / Ganjil</option>
+              <option value="II (dua) / Genap">Semester 2 — II (dua) / Genap (Kenaikan / Kelulusan)</option>
             </select>
           </div>
           <div>
@@ -324,7 +324,7 @@
       <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 class="text-lg font-bold text-navy-900">Import Nilai Rapor Excel (.xlsx / .xls)</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Nilai akhir per mata pelajaran sudah fix. Template mencakup seluruh mapel kelas 10–12, daftar kelas &amp; jurusan, P5, Ekstrakurikuler, serta Sakit, Izin, dan Alpa.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Nilai akhir per mata pelajaran sudah fix. Baris Rata-Rata atau Peringkat di Excel akan diabaikan dari tabel mapel agar tidak masuk ke deskripsi mapel.</p>
         </div>
         <button onclick="downloadTemplateExcel()" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-900 font-bold text-xs sm:text-sm transition shrink-0">
           Unduh Template Excel Lengkap
@@ -392,7 +392,7 @@
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 class="text-lg font-bold text-navy-900">Rekap Nilai, Predikat &amp; Peringkat Kelas</h2>
-            <p class="text-xs text-slate-500">Predikat selalu ditampilkan dan ranking 1, 2, 3, dst. dihitung otomatis dari nilai rapor yang sudah fix.</p>
+            <p class="text-xs text-slate-500">Predikat &amp; peringkat dihitung otomatis dari nilai mata pelajaran saja, terpisah dari tabel capaian kompetensi mapel.</p>
           </div>
           <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm">
             <select id="gradesClassFilter" onchange="onClassFilterChanged(this.value)" class="rounded-lg border border-slate-300 px-3 py-1.5 bg-white font-semibold text-navy-900"></select>
@@ -428,9 +428,9 @@
     <!-- ================= 3. CAPAIAN & PREDIKAT ================= -->
     <section id="tab-ai" class="tab-content hidden space-y-6">
       <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
-        <h2 class="text-lg font-bold text-navy-900">Capaian Kompetensi &amp; Predikat per Mata Pelajaran</h2>
+        <h2 class="text-lg font-bold text-navy-900">Capaian Kompetensi Mata Pelajaran (Tanpa Baris Rata-Rata / Peringkat)</h2>
         <p class="text-xs text-slate-500">
-          Lengkapi materi dan tujuan pembelajaran (TP) per mata pelajaran agar deskripsi merangkum bagian yang sudah dikuasai dan yang perlu ditingkatkan menggunakan bahasa positif serta memotivasi.
+          Deskripsi capaian kompetensi dibuat khusus per mata pelajaran (bukan Rata-Rata atau Peringkat) dengan bahasa positif dan memotivasi sesuai semester aktif.
         </p>
 
         <div class="grid md:grid-cols-3 gap-4 text-sm bg-slate-50 p-4 rounded-xl border border-slate-200">
@@ -471,8 +471,8 @@
       <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-lg font-bold text-navy-900">Input P5, Ekstrakurikuler, Sakit / Izin / Alpa &amp; Rapor PDF</h2>
-            <p class="text-xs text-slate-500">Lengkapi P5, Ekstrakurikuler, Sakit, Izin, Tanpa Keterangan (Alpa), dan Catatan Wali Kelas lalu unduh Rapor PDF Kurikulum Merdeka ber-watermark hitam putih.</p>
+            <h2 class="text-lg font-bold text-navy-900">Pengaturan Semester 1 / 2, P5, Absensi &amp; Rapor PDF</h2>
+            <p class="text-xs text-slate-500">Tabel Predikat &amp; Ringkasan dipisahkan dari tabel mapel; Semester 2 menampilkan keputusan Kenaikan Kelas / Kelulusan.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <select id="reportsClassFilter" onchange="onClassFilterChanged(this.value)" class="rounded-xl border border-slate-300 px-3 py-2 bg-white text-xs font-semibold text-navy-900"></select>
@@ -497,8 +497,16 @@
             <select id="metaStudentSelect" onchange="loadStudentMetaForm()" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white"></select>
           </div>
           <div>
+            <label class="block font-semibold text-slate-700 mb-1">Keputusan Kenaikan Kelas / Kelulusan (Khusus / Utama di Semester 2)</label>
+            <input id="metaPromotion" type="text" placeholder="Contoh: Naik ke Kelas 12 MIPA 1 / Lulus" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white" />
+          </div>
+          <div>
             <label class="block font-semibold text-slate-700 mb-1">Ekstrakurikuler (Pisahkan koma, format: Nama:Predikat:Keterangan)</label>
-            <input id="metaExcul" type="text" placeholder="Contoh: Pramuka:Sangat Baik:Aktif dalam kegiatan kepramukaan" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white" />
+            <input id="metaExcul" type="text" placeholder="Contoh: Pramuka:Baik:Aktif dalam kegiatan kepramukaan" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Projek Penguatan Profil Pelajar Pancasila (P5 — Judul:Capaian)</label>
+            <input id="metaP5" type="text" placeholder="Contoh: Gaya Hidup Berkelanjutan:Berkembang Sesuai Harapan" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white" />
           </div>
           <div class="grid grid-cols-3 gap-2">
             <div>
@@ -515,16 +523,12 @@
             </div>
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Projek Penguatan Profil Pelajar Pancasila (P5 — Pisahkan koma: Judul Projek:Capaian/Catatan)</label>
-            <input id="metaP5" type="text" placeholder="Contoh: Gaya Hidup Berkelanjutan:Berkembang Sesuai Harapan - Aktif memilah sampah" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white" />
-          </div>
-          <div class="md:col-span-2">
             <label class="block font-semibold text-slate-700 mb-1">Catatan Wali Kelas</label>
             <textarea id="metaHomeroomNote" rows="2" placeholder="Pesan positif dan memotivasi perkembangan peserta didik..." class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white"></textarea>
           </div>
           <div class="md:col-span-2 flex justify-end">
             <button onclick="saveStudentMeta()" class="px-4 py-2 rounded-xl bg-navy-900 text-gold-400 font-semibold">
-              Simpan P5, Absensi &amp; Catatan
+              Simpan Keputusan, P5, Absensi &amp; Catatan
             </button>
           </div>
         </div>
@@ -538,7 +542,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "RAPORKU_AI_STATE_V10";
+    const STORAGE_KEY = "RAPORKU_AI_STATE_V11";
 
     const DEFAULT_SUBJECTS_10_11_12 = [
       "Pendidikan Agama Islam dan Budi Pekerti",
@@ -559,7 +563,8 @@
       "Bahasa Arab",
       "Fikih",
       "Prakarya dan Kewirausahaan",
-      "Diniyah"
+      "Diniyah",
+      "MULOK"
     ];
 
     const MAJORS_BY_GRADE = {
@@ -575,7 +580,7 @@
         address: "Jl. Montong Gading-Perian",
         reportDatePlace: "Montong Baik, 20 Desember 2026",
         academicYear: "2026/2027",
-        semester: "I (satu)",
+        semester: "I (satu) / Ganjil",
         principalName: "",
         principalNip: "",
         includeP5InPdf: "yes",
@@ -639,6 +644,22 @@
       return String(name || "Siswa").replace(/[^a-zA-Z0-9_-]+/g, "_");
     }
 
+    function isSemesterTwo() {
+      return /II|dua|genap/i.test(String(state.school.semester || ""));
+    }
+
+    function getSemesterLabel() {
+      return isSemesterTwo()
+        ? (state.school.semester || "II (dua) / Genap")
+        : (state.school.semester || "I (satu) / Ganjil");
+    }
+
+    function isSummaryRowLabel(label) {
+      return /^(rata-rata|rerata|ranking|peringkat|jumlah|total|predikat|catatan|sakit|izin|alpa)$/i.test(
+        String(label || "").trim()
+      );
+    }
+
     function getClassById(classId) {
       return state.classes.find((c) => c.id === classId) || state.classes[0] || {
         id: "",
@@ -686,6 +707,12 @@
       state.selectedClassId = newClassId;
       saveState();
       recalculateAndRender();
+    }
+
+    function onSemesterSelectChanged(val) {
+      state.school.semester = val;
+      saveState();
+      renderAll();
     }
 
     function syncMajorOptions() {
@@ -813,7 +840,7 @@
     function addMasterSubject() {
       const inp = document.getElementById("newSubjectName");
       const name = inp.value.trim();
-      if (!name) return;
+      if (!name || isSummaryRowLabel(name)) return;
       if (!state.subjects.includes(name)) {
         state.subjects.push(name);
         inp.value = "";
@@ -863,7 +890,7 @@
       state.school.principalNip = document.getElementById("principalNip").value.trim();
       saveState();
       renderAll();
-      showToast("Pengaturan sekolah tersimpan.");
+      showToast("Pengaturan sekolah & semester tersimpan.");
     }
 
     function renderClassFilters() {
@@ -946,22 +973,24 @@
         {
           "No": 1,
           "NIPD/NISN": "239 / 0101676646",
-          "Nama Peserta Didik": "DEVI RUBAE'SARI",
+          "Nama Peserta Didik": "AMELIYAH ZAHROH",
           "Kelas": state.classes[0]?.name || "X MIPA 3",
           "Jurusan": state.classes[0]?.major || "MIPA",
-          "Pendidikan Agama Islam dan Budi Pekerti": 82,
-          "Pendidikan Pancasila": 81,
-          "Bahasa Indonesia": 80,
-          "Bahasa Inggris": 81,
-          "Matematika": 79,
-          "Pendidikan Jasmani Olah Raga dan Kesehatan": 78,
-          "Seni dan Prakarya": 81,
-          "Informatika": 80,
-          "P5": "Gaya Hidup Berkelanjutan:Berkembang Sesuai Harapan - Aktif menjaga kebersihan lingkungan sekolah",
+          "Pendidikan Agama Islam dan Budi Pekerti": 85,
+          "Pendidikan Pancasila": 84,
+          "Bahasa Indonesia": 86,
+          "Bahasa Inggris": 83,
+          "Matematika": 82,
+          "Pendidikan Jasmani Olah Raga dan Kesehatan": 84,
+          "Seni dan Prakarya": 85,
+          "Informatika": 90,
+          "MULOK": 92,
+          "P5": "Gaya Hidup Berkelanjutan:Berkembang Sesuai Harapan - Aktif menjaga kebersihan lingkungan",
           "Ekstrakurikuler": "Pramuka:Baik:Aktif mengikuti kegiatan rutin",
-          "Sakit": 0,
-          "Izin": 0,
-          "Alpa": 0,
+          "Kenaikan Kelas": "Naik ke Kelas 11 MIPA 1",
+          "Sakit": 3,
+          "Izin": 4,
+          "Alpa": 3,
           "Catatan Wali Kelas": "Teruslah bersemangat belajar dan kembangkan potensi dirimu pada fase ini dengan penuh percaya diri."
         }
       ];
@@ -1032,11 +1061,11 @@
       const nonSubjectCols = new Set([
         guessedName,
         guessedNis,
-        ...headers.filter((h) => /^(no|kelas|jurusan|p5|sakit|izin|alpa|ekstrakurikuler|catatan)/i.test(h.trim())),
+        ...headers.filter((h) => /^(no|kelas|jurusan|p5|sakit|izin|alpa|ekstrakurikuler|catatan|kenaikan|rata|rerata|ranking|peringkat|predikat)/i.test(h.trim())),
       ]);
 
       subjWrap.innerHTML = headers.map((h) => {
-        const checked = !nonSubjectCols.has(h);
+        const checked = !nonSubjectCols.has(h) && !isSummaryRowLabel(h);
         return `<label class="flex items-center gap-2"><input type="checkbox" class="subj-col-cb" value="${h}" ${checked ? "checked" : ""} onchange="reValidateCurrentSheet()" /><span>${h}</span></label>`;
       }).join("");
 
@@ -1047,7 +1076,9 @@
       const sheet = excelSheets[activeSheetIndex];
       if (!sheet) return;
       const nameCol = document.getElementById("mapNameCol").value;
-      const checkedSubjs = [...document.querySelectorAll(".subj-col-cb:checked")].map((c) => c.value);
+      const checkedSubjs = [...document.querySelectorAll(".subj-col-cb:checked")]
+        .map((c) => c.value)
+        .filter((s) => !isSummaryRowLabel(s));
       const box = document.getElementById("validationBox");
 
       const validRows = sheet.rows.filter((r) => String(r[nameCol] || "").trim() !== "");
@@ -1075,7 +1106,9 @@
       if (!sheet) return;
       const nameCol = document.getElementById("mapNameCol").value;
       const nisCol = document.getElementById("mapNisCol").value;
-      const checkedSubjs = [...document.querySelectorAll(".subj-col-cb:checked")].map((c) => c.value);
+      const checkedSubjs = [...document.querySelectorAll(".subj-col-cb:checked")]
+        .map((c) => c.value)
+        .filter((s) => !isSummaryRowLabel(s));
       const targetClassId = document.getElementById("importTargetClass").value || state.selectedClassId;
 
       if (!nameCol || checkedSubjs.length === 0) {
@@ -1116,6 +1149,7 @@
             },
             p5Text: String(r["P5"] || "").trim(),
             exculText: String(r["Ekstrakurikuler"] || "").trim(),
+            promotionStatus: String(r["Kenaikan Kelas"] || "").trim(),
             homeroomNote: String(r["Catatan Wali Kelas"] || "").trim(),
             descriptions: {},
             approved: {},
@@ -1137,7 +1171,8 @@
       state.classes.forEach((cls) => {
         const group = state.students.filter((s) => s.classId === cls.id);
         group.forEach((st) => {
-          const vals = Object.values(st.grades || {}).map(Number).filter((n) => !isNaN(n));
+          const subjectEntries = Object.entries(st.grades || {}).filter(([sub]) => !isSummaryRowLabel(sub));
+          const vals = subjectEntries.map(([, v]) => Number(v)).filter((n) => !isNaN(n));
           st.average = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
           st.predicate = getPredicate(st.average);
         });
@@ -1163,12 +1198,20 @@
       const students = getStudentsInSelectedClass();
       document.getElementById("statTotalClasses").textContent = state.classes.length;
       document.getElementById("activeHomeroomBadge").textContent = formatClassLabel(cls);
+      document.getElementById("semesterModeBadge").textContent = `Semester: ${getSemesterLabel()}`;
 
       document.getElementById("statStudents").textContent = students.length;
-      const activeSubjects = [...new Set(students.flatMap((s) => Object.keys(s.grades || {})))];
+      const activeSubjects = [
+        ...new Set(students.flatMap((s) => Object.keys(s.grades || {}).filter((sub) => !isSummaryRowLabel(sub)))),
+      ];
       document.getElementById("statSubjects").textContent = activeSubjects.length;
 
-      const allScores = students.flatMap((s) => Object.values(s.grades || {}).map(Number).filter((n) => !isNaN(n)));
+      const allScores = students.flatMap((s) =>
+        Object.entries(s.grades || {})
+          .filter(([sub]) => !isSummaryRowLabel(sub))
+          .map(([, v]) => Number(v))
+          .filter((n) => !isNaN(n))
+      );
       const avg = allScores.length ? allScores.reduce((a, b) => a + b, 0) / allScores.length : 0;
       document.getElementById("statAvg").textContent = avg.toFixed(2);
       document.getElementById("statMinMax").textContent = allScores.length
@@ -1216,7 +1259,9 @@
     function renderGradesTable() {
       const tbl = document.getElementById("gradesTable");
       const students = [...getStudentsInSelectedClass()].sort((a, b) => (a.rank || 999) - (b.rank || 999));
-      const activeSubjects = [...new Set(students.flatMap((s) => Object.keys(s.grades || {})))];
+      const activeSubjects = [
+        ...new Set(students.flatMap((s) => Object.keys(s.grades || {}).filter((sub) => !isSummaryRowLabel(sub)))),
+      ];
 
       if (!students.length) {
         tbl.innerHTML = `<tr><td class="p-6 text-center text-slate-400">Belum ada data nilai pada kelas ini.</td></tr>`;
@@ -1253,7 +1298,8 @@
 
     function renderTpConfig() {
       const wrap = document.getElementById("tpConfigContainer");
-      wrap.innerHTML = state.subjects.map((sub) => {
+      const cleanSubjects = state.subjects.filter((s) => !isSummaryRowLabel(s));
+      wrap.innerHTML = cleanSubjects.map((sub) => {
         const meta = state.subjectMeta[sub] || { topic: "", tp: "" };
         return `
           <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
@@ -1270,42 +1316,56 @@
       saveState();
     }
 
-    // Bahasa umpan balik positif & memotivasi sesuai Kurikulum Merdeka
+    // Bahasa umpan balik positif & memotivasi sesuai semester (Semester 1 vs Semester 2)
     function buildSmartDescription(studentName, subject, score) {
       const meta = state.subjectMeta[subject] || {};
       const ctx = meta.topic ? ` pada materi ${meta.topic}${meta.tp ? ` (${meta.tp})` : ""}` : (meta.tp ? ` pada ${meta.tp}` : "");
+      const sem2 = isSemesterTwo();
+
       if (score >= 90) {
-        return `${studentName} sudah sangat menguasai${ctx} dengan baik dan konsisten; terus pertahankan semangat belajar dan berbagi wawasan positif di kelas.`;
+        return sem2
+          ? `${studentName} sudah menguasai${ctx} dengan sangat baik hingga akhir tahun ajaran; terus pertahankan semangat belajar dan keteladanan di kelas.`
+          : `${studentName} sudah menguasai${ctx} dengan sangat baik pada semester ini; terus pertahankan semangat belajar dan berbagi wawasan positif di kelas.`;
       }
       if (score >= 80) {
-        return `${studentName} sudah menguasai${ctx} dengan baik, serta berpeluang meningkatkan ketelitian pada analisis lanjutan agar capaian semakin optimal.`;
+        return sem2
+          ? `${studentName} sudah menguasai${ctx} dengan baik, dan dapat terus mengasah ketelitian pada latihan lanjutan untuk bekal jenjang berikutnya.`
+          : `${studentName} sudah menguasai${ctx} dengan baik pada semester ini, serta berpeluang meningkatkan ketelitian pada analisis lanjutan agar capaian semakin optimal.`;
       }
       if (score >= 70) {
-        return `${studentName} sudah memahami dasar${ctx} dengan cukup baik, dan perlu meningkatkan latihan mandiri secara rutin agar penguasaan semakin mantap.`;
+        return sem2
+          ? `${studentName} sudah memahami dasar${ctx} dengan cukup baik, dan perlu meningkatkan latihan mandiri secara rutin agar penguasaan semakin mantap.`
+          : `${studentName} sudah memahami dasar${ctx} dengan cukup baik pada semester ini, dan perlu meningkatkan latihan mandiri secara rutin agar penguasaan semakin mantap.`;
       }
-      return `${studentName} telah menunjukkan usaha belajar${ctx}, dan perlu meningkatkan pendampingan serta latihan terarah agar capaian kompetensi berkembang lebih baik.`;
+      return sem2
+        ? `${studentName} telah menunjukkan usaha belajar${ctx} selama tahun ajaran ini, dan perlu meningkatkan pendampingan serta latihan terarah agar semakin berkembang.`
+        : `${studentName} telah menunjukkan usaha belajar${ctx} pada semester ini, dan perlu meningkatkan pendampingan serta latihan terarah agar capaian kompetensi berkembang lebih baik.`;
     }
 
     function generateAllDescriptions() {
       const students = getStudentsInSelectedClass();
       students.forEach((st) => {
         st.descriptions = st.descriptions || {};
-        Object.entries(st.grades || {}).forEach(([sub, val]) => {
-          st.descriptions[sub] = buildSmartDescription(st.name, sub, Number(val));
-        });
+        Object.entries(st.grades || {})
+          .filter(([sub]) => !isSummaryRowLabel(sub))
+          .forEach(([sub, val]) => {
+            st.descriptions[sub] = buildSmartDescription(st.name, sub, Number(val));
+          });
       });
       saveState();
       renderDescriptionsList();
-      showToast("Capaian kompetensi seluruh peserta didik berhasil digenerate.");
+      showToast("Capaian kompetensi mata pelajaran seluruh peserta didik berhasil digenerate.");
     }
 
     function approveAllDescriptions() {
       const students = getStudentsInSelectedClass();
       students.forEach((st) => {
         st.approved = {};
-        Object.keys(st.grades || {}).forEach((sub) => {
-          st.approved[sub] = true;
-        });
+        Object.keys(st.grades || {})
+          .filter((sub) => !isSummaryRowLabel(sub))
+          .forEach((sub) => {
+            st.approved[sub] = true;
+          });
       });
       saveState();
       renderDescriptionsList();
@@ -1321,12 +1381,12 @@
       }
 
       wrap.innerHTML = students.map((st) => {
-        const entries = Object.entries(st.grades || {});
+        const entries = Object.entries(st.grades || {}).filter(([sub]) => !isSummaryRowLabel(sub));
         return `
           <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
             <div class="flex items-center justify-between border-b border-slate-100 pb-2">
               <div class="font-bold text-navy-900 text-sm">${st.name} <span class="text-xs font-normal text-slate-500">(${st.nis || "-"})</span></div>
-              <span class="text-xs font-semibold text-gold-600">Rata-rata: ${Number(st.average || 0).toFixed(2)}</span>
+              <span class="text-xs font-semibold text-gold-600">Rata-rata: ${Number(st.average || 0).toFixed(2)} • ${st.predicate || getPredicate(st.average)}</span>
             </div>
             <div class="space-y-2 text-xs">
               ${entries.map(([sub, score]) => {
@@ -1371,6 +1431,7 @@
             <th class="p-2.5">No</th>
             <th class="p-2.5">Nama Peserta Didik</th>
             <th class="p-2.5">Rata-Rata</th>
+            <th class="p-2.5">Predikat</th>
             <th class="p-2.5">Rank</th>
             <th class="p-2.5">Sakit / Izin / Alpa</th>
             <th class="p-2.5 text-right">Aksi Rapor</th>
@@ -1384,6 +1445,7 @@
                 <td class="p-2.5">${i + 1}</td>
                 <td class="p-2.5 font-semibold text-navy-900">${st.name}</td>
                 <td class="p-2.5 font-bold">${Number(st.average || 0).toFixed(2)}</td>
+                <td class="p-2.5">${st.predicate || getPredicate(st.average)}</td>
                 <td class="p-2.5">#${st.rank || "-"}</td>
                 <td class="p-2.5">S: ${att.sick || 0} • I: ${att.permit || 0} • A: ${att.absent || 0}</td>
                 <td class="p-2.5 text-right">
@@ -1406,6 +1468,7 @@
       document.getElementById("metaSick").value = att.sick ?? 0;
       document.getElementById("metaPermit").value = att.permit ?? 0;
       document.getElementById("metaAbsent").value = att.absent ?? 0;
+      document.getElementById("metaPromotion").value = st.promotionStatus || "";
       document.getElementById("metaP5").value = st.p5Text || "";
       document.getElementById("metaExcul").value = st.exculText || "";
       document.getElementById("metaHomeroomNote").value = st.homeroomNote || "";
@@ -1423,12 +1486,13 @@
         permit: Number(document.getElementById("metaPermit").value) || 0,
         absent: Number(document.getElementById("metaAbsent").value) || 0,
       };
+      st.promotionStatus = document.getElementById("metaPromotion").value.trim();
       st.p5Text = document.getElementById("metaP5").value.trim();
       st.exculText = document.getElementById("metaExcul").value.trim();
       st.homeroomNote = document.getElementById("metaHomeroomNote").value.trim();
       saveState();
       renderReportsTab();
-      showToast(`Data P5, absensi & catatan ${st.name} tersimpan.`);
+      showToast(`Data keputusan, P5, absensi & catatan ${st.name} tersimpan.`);
     }
 
     // ================= WATERMARK LOGO HITAM PUTIH UNTUK PDF =================
@@ -1472,12 +1536,13 @@
       doc.restoreGraphicsState();
     }
 
-    // ================= FORMAT RAPOR KURIKULUM MERDEKA + WATERMARK HITAM PUTIH =================
+    // ================= FORMAT RAPOR KURIKULUM MERDEKA (TABEL PREDIKAT TERPISAH + SEM 1/2) =================
     async function createStudentReportDoc(st) {
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ unit: "mm", format: "a4" });
       const cls = getClassById(st.classId);
       const phaseCode = cls.phase || (cls.gradeLevel === "X" ? "E" : "F");
+      const sem2 = isSemesterTwo();
       const bwWatermark = await buildGrayscaleWatermarkDataUrl(state.school.logoDataUrl);
 
       const applyWatermarkAllPages = () => {
@@ -1488,7 +1553,7 @@
         }
       };
 
-      // 1. Identitas Peserta Didik & Satuan Pendidikan (Tanpa KKM)
+      // 1. Identitas Peserta Didik & Satuan Pendidikan
       doc.setFontSize(8.5);
       doc.setFont("helvetica", "normal");
 
@@ -1508,22 +1573,22 @@
       const rightLabels = [
         ["Kelas", cls.name || "-"],
         ["Fase", phaseCode],
-        ["Semester", state.school.semester || "I (satu)"],
+        ["Semester", getSemesterLabel()],
         ["Tahun Pelajaran", state.school.academicYear || "2026/2027"],
       ];
 
       rightLabels.forEach(([k, v], i) => {
         const y = 14 + i * 4.2;
-        doc.text(k, 128, y);
-        doc.text(`:  ${v}`, 154, y);
+        doc.text(k, 124, y);
+        doc.text(`:  ${v}`, 150, y);
       });
 
       doc.setFontSize(10.5);
       doc.setFont("helvetica", "bold");
-      doc.text("LAPORAN HASIL BELAJAR", 105, 35, { align: "center" });
+      doc.text(sem2 ? "LAPORAN HASIL BELAJAR (SEMESTER GENAP)" : "LAPORAN HASIL BELAJAR (SEMESTER GANJIL)", 105, 35, { align: "center" });
 
-      // 2. Tabel Nilai Akhir & Capaian Kompetensi Mata Pelajaran (Tanpa KKM)
-      const gradeEntries = Object.entries(st.grades || {});
+      // 2. Tabel Nilai Akhir & Capaian Kompetensi Mata Pelajaran (Hanya Mapel Murni)
+      const gradeEntries = Object.entries(st.grades || {}).filter(([sub]) => !isSummaryRowLabel(sub));
       const mainRows = gradeEntries.map(([sub, val], idx) => [
         String(idx + 1),
         sub,
@@ -1560,9 +1625,57 @@
         },
       });
 
-      let yCursor = (doc.lastAutoTable?.finalY || 120) + 6;
+      let yCursor = (doc.lastAutoTable?.finalY || 120) + 5;
 
-      // 3. Laporan Projek Penguatan Profil Pelajar Pancasila (P5) jika diaktifkan & terisi
+      // 3. Tabel Predikat & Ringkasan Capaian (Terpisah dari tabel mapel & tanpa narasi mapel)
+      if (yCursor > 240) {
+        doc.addPage();
+        yCursor = 16;
+      }
+
+      const avgVal = Number(st.average || 0);
+      const predText = st.predicate || getPredicate(avgVal);
+      const predRows = [
+        ["Rata-Rata Nilai Akhir", avgVal.toFixed(2), predText],
+      ];
+      if (state.enableRanking) {
+        predRows.push(["Peringkat Kelas", `#${st.rank || "-"}`, sem2 ? "Rekap Akhir Tahun" : "Rekap Semester 1"]);
+      }
+      if (sem2 && st.promotionStatus) {
+        predRows.push(["Keputusan Kenaikan / Kelulusan", st.promotionStatus, "Ditetapkan di Akhir Tahun"]);
+      }
+
+      doc.autoTable({
+        startY: yCursor,
+        margin: { left: 14, right: 14 },
+        head: [["Rekapitulasi & Predikat", "Capaian", "Keterangan"]],
+        body: predRows,
+        theme: "grid",
+        styles: {
+          font: "helvetica",
+          fontSize: 7.5,
+          cellPadding: 1.8,
+          lineColor: [90, 90, 90],
+          lineWidth: 0.2,
+          textColor: [20, 20, 20],
+          fillColor: false,
+        },
+        headStyles: {
+          fillColor: [235, 238, 242],
+          textColor: [15, 23, 42],
+          fontStyle: "bold",
+          halign: "center",
+        },
+        columnStyles: {
+          0: { cellWidth: 52 },
+          1: { cellWidth: 50, halign: "center" },
+          2: { cellWidth: 80 },
+        },
+      });
+
+      yCursor = (doc.lastAutoTable?.finalY || yCursor) + 5;
+
+      // 4. Projek Penguatan Profil Pelajar Pancasila (P5)
       const p5Items = (state.school.includeP5InPdf !== "no" ? String(st.p5Text || "") : "")
         .split(",")
         .map((part) => part.trim())
@@ -1604,10 +1717,10 @@
             2: { cellWidth: 110 },
           },
         });
-        yCursor = (doc.lastAutoTable?.finalY || yCursor) + 6;
+        yCursor = (doc.lastAutoTable?.finalY || yCursor) + 5;
       }
 
-      // 4. Ekstrakurikuler
+      // 5. Ekstrakurikuler
       const exculItems = String(st.exculText || "")
         .split(",")
         .map((part) => part.trim())
@@ -1650,10 +1763,10 @@
             3: { cellWidth: 98 },
           },
         });
-        yCursor = (doc.lastAutoTable?.finalY || yCursor) + 6;
+        yCursor = (doc.lastAutoTable?.finalY || yCursor) + 5;
       }
 
-      // 5. Ketidakhadiran, Catatan Wali Kelas & 6. Pengesahan (Nama Wali Kelas & Kepala Sekolah dikosongkan)
+      // 6. Ketidakhadiran, Catatan Wali Kelas & Pengesahan
       if (yCursor > 215) {
         doc.addPage();
         yCursor = 18;
@@ -1693,7 +1806,9 @@
 
       const noteText = st.homeroomNote
         ? `"${st.homeroomNote}"`
-        : "Teruslah bersemangat belajar dan kembangkan potensi dirimu pada fase ini dengan penuh percaya diri.";
+        : (sem2
+          ? "Selamat atas capaian sepanjang tahun ajaran ini; terus tingkatkan semangat belajar dan akhlak mulia."
+          : "Teruslah bersemangat belajar dan kembangkan potensi dirimu pada fase ini dengan penuh percaya diri.");
 
       doc.autoTable({
         startY: yCursor,
@@ -1788,7 +1903,9 @@
         return;
       }
 
-      const activeSubjects = [...new Set(students.flatMap((s) => Object.keys(s.grades || {})))];
+      const activeSubjects = [
+        ...new Set(students.flatMap((s) => Object.keys(s.grades || {}).filter((sub) => !isSummaryRowLabel(sub)))),
+      ];
       if (!activeSubjects.length) {
         showToast(`Belum ada nilai mata pelajaran pada kelas ${cls.name}.`, true);
         return;
@@ -1851,7 +1968,7 @@
       const phaseCode = cls.phase || (cls.gradeLevel === "X" ? "E" : "F");
       const infoRows = [
         ["Tahun Pelajaran", `: ${state.school.academicYear || "-"}`, "Kelas / Jurusan", `: ${formatClassLabel(cls)}`],
-        ["Semester", `: ${state.school.semester || "-"}`, "Fase", `: Fase ${phaseCode}`],
+        ["Semester", `: ${getSemesterLabel()}`, "Fase", `: Fase ${phaseCode}`],
         ["Alamat Sekolah", `: ${state.school.address || "-"}`, "Penilaian", `: Capaian Kompetensi (Tanpa KKM)`],
         ["Tanggal Cetak", `: ${state.school.reportDatePlace || new Date().toLocaleDateString("id-ID")}`, "Jumlah Siswa", `: ${students.length}`],
       ];
@@ -1922,6 +2039,7 @@
         const att = st.attendance || { sick: 0, permit: 0, absent: 0 };
         const ketParts = [];
         if (isMissingSome) ketParts.push("Ada nilai kosong");
+        if (isSemesterTwo() && st.promotionStatus) ketParts.push(st.promotionStatus);
         if (att.sick || att.permit || att.absent) {
           ketParts.push(`S:${att.sick || 0} I:${att.permit || 0} A:${att.absent || 0}`);
         }
@@ -2071,15 +2189,18 @@
           "Nama Peserta Didik": st.name,
           "Kelas": cls.name,
           "Fase": cls.phase || (cls.gradeLevel === "X" ? "E" : "F"),
+          "Semester": getSemesterLabel(),
           "Jurusan": cls.major || "Umum",
           "Rata-Rata": Number(Number(st.average || 0).toFixed(2)),
           "Predikat": st.predicate || getPredicate(st.average),
           "Peringkat": st.rank || idx + 1,
         };
         if (mode === "rekap") {
-          Object.entries(st.grades || {}).forEach(([sub, val]) => {
-            base[sub] = val;
-          });
+          Object.entries(st.grades || {})
+            .filter(([sub]) => !isSummaryRowLabel(sub))
+            .forEach(([sub, val]) => {
+              base[sub] = val;
+            });
         }
         return base;
       });
@@ -2133,7 +2254,7 @@
       document.getElementById("schoolAddress").value = state.school.address || "";
       document.getElementById("reportDatePlace").value = state.school.reportDatePlace || "";
       document.getElementById("academicYear").value = state.school.academicYear || "2026/2027";
-      document.getElementById("semester").value = state.school.semester || "I (satu)";
+      document.getElementById("semester").value = state.school.semester || "I (satu) / Ganjil";
       document.getElementById("includeP5InPdf").value = state.school.includeP5InPdf || "yes";
       document.getElementById("principalName").value = state.school.principalName || "";
       document.getElementById("principalNip").value = state.school.principalNip || "";
@@ -2144,7 +2265,7 @@
 
     function renderAll() {
       document.getElementById("periodBadge").textContent =
-        `TA ${state.school.academicYear || "2026/2027"} • ${state.school.semester || "I (satu)"}`;
+        `TA ${state.school.academicYear || "2026/2027"} • ${getSemesterLabel()}`;
       renderClassFilters();
       renderClassesTable();
       renderMasterSubjects();
