@@ -59,7 +59,7 @@
 
       <div class="flex flex-wrap items-center gap-2 text-xs">
         <span id="periodBadge" class="px-3 py-1.5 rounded-full bg-navy-800 text-gold-400 border border-gold-500/30 font-medium">
-          TA 2026/2027 • Ganjil
+          TA 2026/2027 • I (satu)
         </span>
         <button onclick="exportBackupJSON()" class="px-3 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-slate-200 border border-white/10 transition">
           Backup JSON
@@ -150,13 +150,13 @@
       <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
         <div class="border-b border-slate-100 pb-3">
           <h2 class="text-lg font-bold text-navy-900">Identitas Sekolah &amp; Tahun Pelajaran</h2>
-          <p class="text-xs text-slate-500">Informasi sekolah, kepala sekolah, logo watermark hitam putih, dan tanggal penerbitan rapor.</p>
+          <p class="text-xs text-slate-500">Informasi sekolah, logo watermark hitam putih, dan tanggal penerbitan rapor.</p>
         </div>
 
         <div class="grid md:grid-cols-2 gap-4 text-sm">
           <div>
             <label class="block font-medium text-slate-700 mb-1">Nama Sekolah *</label>
-            <input id="schoolName" type="text" placeholder="Contoh: SMA Islam Plus Musthofa Kamal" class="w-full rounded-xl border-slate-300 border px-3.5 py-2" />
+            <input id="schoolName" type="text" placeholder="Contoh: SMA ISLAM PLUS MUSTHOFA KAMAL" class="w-full rounded-xl border-slate-300 border px-3.5 py-2" />
           </div>
           <div>
             <label class="block font-medium text-slate-700 mb-1">NPSN / Identitas</label>
@@ -187,11 +187,11 @@
             <input id="kkmScore" type="number" min="0" max="100" value="75" class="w-full rounded-xl border-slate-300 border px-3.5 py-2" />
           </div>
           <div>
-            <label class="block font-medium text-slate-700 mb-1">Kepala Sekolah</label>
+            <label class="block font-medium text-slate-700 mb-1">Kepala Sekolah (Arsip Internal)</label>
             <input id="principalName" type="text" class="w-full rounded-xl border-slate-300 border px-3.5 py-2" />
           </div>
           <div>
-            <label class="block font-medium text-slate-700 mb-1">NIP Kepala Sekolah</label>
+            <label class="block font-medium text-slate-700 mb-1">NIP Kepala Sekolah (Arsip Internal)</label>
             <input id="principalNip" type="text" class="w-full rounded-xl border-slate-300 border px-3.5 py-2" />
           </div>
           <div class="md:col-span-2">
@@ -214,7 +214,7 @@
           <div>
             <h2 class="text-lg font-bold text-navy-900">Daftar Jenjang, Jurusan, Kelas &amp; Wali Kelas</h2>
             <p class="text-xs text-slate-500">
-              Kelas X umum; Kelas XI dan XII masuk jurusan/peminatan (misalnya <strong>11 MIPA 1</strong>, <strong>11 MIPA 2</strong>, <strong>12 MIPA 1</strong>, <strong>X MIPA 3</strong>, atau format Romawi/Fase).
+              Kelas X umum/peminatan; Kelas XI dan XII masuk jurusan/peminatan (misalnya <strong>11 MIPA 1</strong>, <strong>11 MIPA 2</strong>, <strong>12 MIPA 1</strong>, <strong>X MIPA 3</strong>, atau format Romawi/Fase).
             </p>
           </div>
         </div>
@@ -279,12 +279,12 @@
             <input id="newClassName" type="text" placeholder="Contoh: 11 MIPA 3" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white" />
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Nama Wali Kelas *</label>
-            <input id="newHomeroomName" type="text" placeholder="Nama lengkap &amp; gelar" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white" />
+            <label class="block font-semibold text-slate-700 mb-1">Wali Kelas (Arsip)</label>
+            <input id="newHomeroomName" type="text" placeholder="Opsional" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white" />
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">NIP Wali Kelas</label>
-            <input id="newHomeroomNip" type="text" placeholder="NIP / -" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white" />
+            <label class="block font-semibold text-slate-700 mb-1">NIP Wali Kelas (Arsip)</label>
+            <input id="newHomeroomNip" type="text" placeholder="Opsional" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white" />
           </div>
           <div>
             <button onclick="addClassItem()" class="w-full px-4 py-2 rounded-lg bg-gold-500 hover:bg-gold-600 text-navy-900 font-bold transition">
@@ -321,7 +321,7 @@
       <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 class="text-lg font-bold text-navy-900">Import Nilai Rapor Excel (.xlsx / .xls)</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Nilai rapor per mata pelajaran sudah fix. Template mencakup seluruh mapel kelas 10–12, daftar kelas &amp; wali kelas, serta kolom Sakit, Izin, dan Alpa.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Nilai rapor per mata pelajaran sudah fix. Template mencakup seluruh mapel kelas 10–12, daftar kelas &amp; jurusan, serta kolom Sakit, Izin, dan Alpa.</p>
         </div>
         <button onclick="downloadTemplateExcel()" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-900 font-bold text-xs sm:text-sm transition shrink-0">
           Unduh Template Excel Lengkap
@@ -468,7 +468,7 @@
       <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-lg font-bold text-navy-900">Input Izin / Sakit / Alpa, Leger Excel &amp; Rapor PDF</h2>
+            <h2 class="text-lg font-bold text-navy-900">Input Sakit / Izin / Alpa, Leger Excel &amp; Rapor PDF</h2>
             <p class="text-xs text-slate-500">Input Sakit, Izin, Alpa (Tanpa Keterangan), Ekstrakurikuler, dan Catatan Wali Kelas lalu unduh Rapor PDF ber-watermark hitam putih, ZIP seluruh rapor, atau Leger Excel.</p>
           </div>
           <div class="flex flex-wrap gap-2">
@@ -535,7 +535,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "RAPORKU_AI_STATE_V8";
+    const STORAGE_KEY = "RAPORKU_AI_STATE_V9";
 
     const DEFAULT_SUBJECTS_10_11_12 = [
       "Pendidikan Agama Islam dan Budi Pekerti",
@@ -756,8 +756,8 @@
       const homeroomName = document.getElementById("newHomeroomName").value.trim();
       const homeroomNip = document.getElementById("newHomeroomNip").value.trim();
 
-      if (!name || !homeroomName) {
-        showToast("Nama kelas dan nama wali kelas wajib diisi.", true);
+      if (!name) {
+        showToast("Nama kelas / rombel wajib diisi.", true);
         return;
       }
 
@@ -872,7 +872,7 @@
 
       selects.forEach((sel) => {
         sel.innerHTML = state.classes
-          .map((c) => `<option value="${c.id}" ${c.id === state.selectedClassId ? "selected" : ""}>${formatClassLabel(c)} (${c.homeroomName || "Wali Kelas belum diisi"})</option>`)
+          .map((c) => `<option value="${c.id}" ${c.id === state.selectedClassId ? "selected" : ""}>${formatClassLabel(c)}</option>`)
           .join("");
       });
     }
@@ -886,8 +886,8 @@
             <th class="p-2.5">Kelas / Rombel</th>
             <th class="p-2.5">Jenjang</th>
             <th class="p-2.5">Jurusan</th>
-            <th class="p-2.5">Wali Kelas</th>
-            <th class="p-2.5">NIP Wali Kelas</th>
+            <th class="p-2.5">Wali Kelas (Arsip)</th>
+            <th class="p-2.5">NIP (Arsip)</th>
             <th class="p-2.5 text-center">Aksi</th>
           </tr>
         </thead>
@@ -912,10 +912,10 @@
                 </select>
               </td>
               <td class="p-2.5">
-                <input type="text" value="${c.homeroomName || ""}" placeholder="Nama Wali Kelas" onchange="updateClassHomeroom('${c.id}', 'homeroomName', this.value)" class="border border-slate-300 rounded px-2 py-1 w-44" />
+                <input type="text" value="${c.homeroomName || ""}" placeholder="Opsional" onchange="updateClassHomeroom('${c.id}', 'homeroomName', this.value)" class="border border-slate-300 rounded px-2 py-1 w-40" />
               </td>
               <td class="p-2.5">
-                <input type="text" value="${c.homeroomNip || ""}" placeholder="NIP / -" onchange="updateClassHomeroom('${c.id}', 'homeroomNip', this.value)" class="border border-slate-300 rounded px-2 py-1 w-32" />
+                <input type="text" value="${c.homeroomNip || ""}" placeholder="Opsional" onchange="updateClassHomeroom('${c.id}', 'homeroomNip', this.value)" class="border border-slate-300 rounded px-2 py-1 w-28" />
               </td>
               <td class="p-2.5 text-center whitespace-nowrap">
                 <button onclick="exportLegerExcel('${c.id}')" class="px-2.5 py-1 rounded bg-emerald-100 text-emerald-800 hover:bg-emerald-200 font-semibold mr-1">Leger</button>
@@ -971,11 +971,9 @@
         No: idx + 1,
         "Kelas / Rombel": c.name,
         "Jenjang": c.gradeLevel || "-",
-        "Jurusan": c.major || "-",
-        "Wali Kelas": c.homeroomName || "",
-        "NIP Wali Kelas": c.homeroomNip || ""
+        "Jurusan": c.major || "-"
       }));
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(clsRows), "Kelas_Wali_Kelas");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(clsRows), "Kelas_Jurusan");
 
       XLSX.writeFile(wb, "Template_Raporku_AI_Kelas_Jurusan.xlsx");
       showToast("Template Excel berhasil diunduh.");
@@ -1160,8 +1158,7 @@
       const cls = getClassById(state.selectedClassId);
       const students = getStudentsInSelectedClass();
       document.getElementById("statTotalClasses").textContent = state.classes.length;
-      document.getElementById("activeHomeroomBadge").textContent =
-        `${formatClassLabel(cls)} • Wali Kelas: ${cls.homeroomName || "-"}`;
+      document.getElementById("activeHomeroomBadge").textContent = formatClassLabel(cls);
 
       document.getElementById("statStudents").textContent = students.length;
       const activeSubjects = [...new Set(students.flatMap((s) => Object.keys(s.grades || {})))];
@@ -1486,12 +1483,12 @@
         }
       };
 
-      // Identitas Kiri & Kanan (seperti pada foto)
+      // Identitas Kiri & Kanan
       doc.setFontSize(8.5);
       doc.setFont("helvetica", "normal");
 
       const leftLabels = [
-        ["Nama Sekolah", st.schoolNameOverride || state.school.name || "SMA ISLAM PLUS MUSTHOFA KAMAL"],
+        ["Nama Sekolah", state.school.name || "SMA ISLAM PLUS MUSTHOFA KAMAL"],
         ["Alamat", state.school.address || "Jl. Montong Gading-Perian"],
         ["Nama", st.name || "-"],
         ["NIPD/NISN", st.nis || "-"],
@@ -1606,8 +1603,8 @@
         yCursor = (doc.lastAutoTable?.finalY || yCursor) + 6;
       }
 
-      // Bagian Bawah: Ketidakhadiran, Catatan Wali Kelas & Tanda Tangan (seperti pada foto)
-      if (yCursor > 225) {
+      // Bagian Bawah: Ketidakhadiran, Catatan Wali Kelas & Tanda Tangan
+      if (yCursor > 215) {
         doc.addPage();
         yCursor = 18;
       }
@@ -1673,28 +1670,26 @@
         },
       });
 
-      // Blok Tanda Tangan
+      // 1) Wali Kelas (Kanan Atas — tanpa nama tercetak)
       doc.setFont("helvetica", "normal");
       doc.setFontSize(8);
-      doc.text("Mengetahui,", 14, yCursor + 34);
-      doc.text("Orang Tua/Wali", 14, yCursor + 38);
-      doc.text("______________________", 14, yCursor + 58);
-
       if (state.school.reportDatePlace) {
-        doc.text(state.school.reportDatePlace, 140, yCursor + 2);
+        doc.text(state.school.reportDatePlace, 142, yCursor + 2);
       }
-      doc.text("Wali Kelas", 140, yCursor + 6);
-      doc.setFont("helvetica", "bold");
-      doc.text(cls.homeroomName || "______________________", 140, yCursor + 24);
-      doc.setFont("helvetica", "normal");
-      doc.text(`NIP : ${cls.homeroomNip || "-"}`, 140, yCursor + 28);
+      doc.text("Wali Kelas", 142, yCursor + 6);
+      doc.text("NIP :", 142, yCursor + 28);
 
-      doc.text("Mengetahui,", 82, yCursor + 34);
-      doc.text("Kepala Sekolah", 82, yCursor + 38);
-      doc.setFont("helvetica", "bold");
-      doc.text(state.school.principalName || "______________________", 82, yCursor + 58);
-      doc.setFont("helvetica", "normal");
-      doc.text(`NIP : ${state.school.principalNip || "-"}`, 82, yCursor + 62);
+      // 2) Orang Tua/Wali (Kiri Bawah)
+      const ortuY = yCursor + 34;
+      doc.text("Mengetahui,", 14, ortuY);
+      doc.text("Orang Tua/Wali", 14, ortuY + 4);
+      doc.text("______________________", 14, ortuY + 24);
+
+      // 3) Kepala Sekolah (Tengah/Bawah — tanpa nama tercetak)
+      const kepsekY = yCursor + 34;
+      doc.text("Mengetahui,", 86, kepsekY);
+      doc.text("Kepala Sekolah", 86, kepsekY + 4);
+      doc.text("NIP :", 86, kepsekY + 28);
 
       applyWatermarkAllPages();
       return doc;
@@ -1804,10 +1799,10 @@
       ws.getRow(2).height = 20;
 
       const infoRows = [
-        ["Tahun Pelajaran", `: ${state.school.academicYear || "-"}`, "Kelas / Rombel", `: ${formatClassLabel(cls)}`],
+        ["Tahun Pelajaran", `: ${state.school.academicYear || "-"}`, "Kelas / Jurusan", `: ${formatClassLabel(cls)}`],
         ["Semester", `: ${state.school.semester || "-"}`, "Fase / Tingkat", `: ${cls.phase || (cls.gradeLevel === "X" ? "E" : "F")}`],
-        ["Alamat Sekolah", `: ${state.school.address || "-"}`, "Wali Kelas", `: ${cls.homeroomName || "-"}${cls.homeroomNip ? ` (NIP: ${cls.homeroomNip})` : ""}`],
-        ["KKM / KKTP", `: ${state.school.kkm ?? 75}`, "Tanggal Cetak", `: ${state.school.reportDatePlace || new Date().toLocaleDateString("id-ID")}`],
+        ["Alamat Sekolah", `: ${state.school.address || "-"}`, "KKM / KKTP", `: ${state.school.kkm ?? 75}`],
+        ["Tanggal Cetak", `: ${state.school.reportDatePlace || new Date().toLocaleDateString("id-ID")}`, "Jumlah Siswa", `: ${students.length}`],
       ];
 
       infoRows.forEach((info, idx) => {
@@ -1987,25 +1982,6 @@
           },
         ],
       });
-
-      const signStart = lastDataRow + 6;
-      ws.getCell(`B${signStart}`).value = "Mengetahui,";
-      ws.getCell(`B${signStart + 1}`).value = "Kepala Sekolah,";
-      ws.getCell(`B${signStart + 5}`).value = state.school.principalName || "____________________________";
-      ws.getCell(`B${signStart + 5}`).font = { bold: true, underline: true };
-      if (state.school.principalNip) {
-        ws.getCell(`B${signStart + 6}`).value = `NIP. ${state.school.principalNip}`;
-      }
-
-      const waliCol = Math.max(4, totalCols - 3);
-      const waliLetter = ws.getColumn(waliCol).letter;
-      ws.getCell(`${waliLetter}${signStart}`).value = state.school.reportDatePlace || "";
-      ws.getCell(`${waliLetter}${signStart + 1}`).value = "Wali Kelas,";
-      ws.getCell(`${waliLetter}${signStart + 5}`).value = cls.homeroomName || "____________________________";
-      ws.getCell(`${waliLetter}${signStart + 5}`).font = { bold: true, underline: true };
-      if (cls.homeroomNip) {
-        ws.getCell(`${waliLetter}${signStart + 6}`).value = `NIP. ${cls.homeroomNip}`;
-      }
 
       ws.getColumn(1).width = 5;
       ws.getColumn(2).width = 16;
