@@ -365,17 +365,64 @@
 
     <!-- ================= 3. CAPAIAN & PREDIKAT ================= -->
     <section id="tab-ai" class="tab-content hidden space-y-6">
-      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
-        <h2 class="text-lg font-bold text-navy-900">Capaian Kompetensi Mata Pelajaran</h2>
-        <p class="text-xs text-slate-500">
-          Deskripsi capaian kompetensi dibuat per mata pelajaran dengan bahasa positif dan memotivasi.
-        </p>
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-lg font-bold text-navy-900">Capaian Kompetensi Mata Pelajaran &amp; Upload Deskripsi</h2>
+            <p class="text-xs text-slate-500">
+              Unggah file deskripsi rapor (.xlsx, .xls, .csv, .txt). Kata <strong>"mampu"</strong> otomatis diganti sesuai gaya bahasa aplikasi yang sudah ada.
+            </p>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-navy-900 bg-slate-100 px-3 py-2 rounded-xl cursor-pointer">
+            <input id="autoFilterMampu" type="checkbox" checked onchange="saveState()" class="rounded text-gold-500" />
+            <span>Anti / Ganti Otomatis Kata "Mampu"</span>
+          </label>
+        </div>
+
+        <!-- Upload File Deskripsi -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-bold text-navy-900 block">Upload File Deskripsi Rapor (.xlsx / .xls / .csv / .txt)</span>
+              <span class="text-slate-500">Format tabel (kolom Nama/NIS, Mata Pelajaran, Deskripsi) atau daftar baris deskripsi per mapel/siswa.</span>
+            </div>
+            <label class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-900 font-bold cursor-pointer transition">
+              Pilih File Deskripsi
+              <input type="file" accept=".xlsx,.xls,.csv,.txt" onchange="handleDescriptionFileUpload(event)" class="hidden" />
+            </label>
+          </div>
+          <p id="descUploadStatus" class="text-slate-600 font-medium">Belum ada file deskripsi diunggah.</p>
+
+          <div id="descMapperPanel" class="hidden grid md:grid-cols-3 gap-3 pt-2 border-t border-slate-200">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Kolom Nama Peserta Didik</label>
+              <select id="descMapNameCol" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white"></select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Kolom Mata Pelajaran (Opsional)</label>
+              <select id="descMapSubjCol" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white"></select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Kolom Teks Deskripsi</label>
+              <select id="descMapTextCol" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white"></select>
+            </div>
+            <div class="md:col-span-3 flex items-center justify-between pt-1">
+              <span id="descPreviewSample" class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg truncate max-w-2xl"></span>
+              <button onclick="applyUploadedDescriptions()" class="px-4 py-2 rounded-xl bg-navy-900 text-gold-400 font-bold hover:bg-navy-800">
+                Terapkan &amp; Bersihkan Kata "Mampu"
+              </button>
+            </div>
+          </div>
+        </div>
 
         <div id="tpConfigContainer" class="grid md:grid-cols-2 gap-4 text-sm max-h-96 overflow-y-auto pr-1"></div>
 
         <div class="flex flex-wrap gap-3 pt-2">
           <button onclick="generateAllDescriptions()" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-semibold text-xs sm:text-sm">
             Generate Capaian Semua Peserta Didik
+          </button>
+          <button onclick="cleanExistingDescriptionsMampu()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-navy-900 font-bold text-xs sm:text-sm">
+            Bersihkan Kata "Mampu" pada Deskripsi Aktif
           </button>
           <button onclick="approveAllDescriptions()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm">
             Setujui (Approve) Semua Capaian
@@ -448,7 +495,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "RAPORKU_AI_STATE_V15";
+    const STORAGE_KEY = "RAPORKU_AI_STATE_V16";
 
     const DEFAULT_SUBJECTS = [
       "MATEMATIKA",
@@ -486,6 +533,7 @@
       selectedClassId: "cls_xi_mipa1",
       enableRanking: true,
       tieMethod: "competition",
+      autoFilterMampu: true,
       subjects: [...DEFAULT_SUBJECTS],
       subjectMeta: {},
       students: [],
@@ -494,6 +542,8 @@
     let state = loadState();
     let excelSheets = [];
     let activeSheetIndex = 0;
+    let uploadedDescRows = [];
+    let uploadedDescHeaders = [];
 
     function loadState() {
       try {
@@ -514,6 +564,8 @@
     }
 
     function saveState() {
+      const cb = document.getElementById("autoFilterMampu");
+      if (cb) state.autoFilterMampu = cb.checked;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
@@ -544,6 +596,30 @@
       return /^(rata-rata|rerata|ranking|peringkat|jumlah|total|predikat|catatan|sakit|izin|alpa)$/i.test(
         String(label || "").trim()
       );
+    }
+
+    // Anti / pengganti otomatis kata "mampu" agar selaras dengan gaya bahasa aplikasi yang sudah ada
+    function sanitizeMampuText(text, score = 85) {
+      if (!text) return "";
+      const replacementByScore =
+        Number(score) >= 90
+          ? "sudah menguasai"
+          : Number(score) >= 80
+          ? "sudah menguasai"
+          : Number(score) >= 70
+          ? "sudah memahami dasar"
+          : "telah menunjukkan usaha belajar";
+
+      let out = String(text)
+        .replace(/\b(mampu)\b/gi, replacementByScore)
+        .replace(/\s{2,}/g, " ")
+        .trim();
+
+      // Rapikan kapitalisasi awal kalimat bila diawali frasa hasil pengganti
+      if (out.length > 0 && /^[a-z]/.test(out)) {
+        out = out.charAt(0).toUpperCase() + out.slice(1);
+      }
+      return out;
     }
 
     function getClassById(classId) {
@@ -1100,14 +1176,177 @@
       return `${studentName} telah menunjukkan usaha belajar${ctx}, dan perlu meningkatkan pendampingan serta latihan terarah agar capaian kompetensi berkembang lebih baik.`;
     }
 
+    function handleDescriptionFileUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const statusEl = document.getElementById("descUploadStatus");
+      const panelEl = document.getElementById("descMapperPanel");
+      const sampleEl = document.getElementById("descPreviewSample");
+
+      if (/\.txt$/i.test(file.name)) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const lines = String(e.target.result || "")
+            .split(/\r?\n/)
+            .map((l) => l.trim())
+            .filter(Boolean);
+          uploadedDescRows = lines.map((line) => ({
+            "Nama": "",
+            "Mata Pelajaran": "",
+            "Deskripsi": line,
+          }));
+          uploadedDescHeaders = ["Nama", "Mata Pelajaran", "Deskripsi"];
+          populateDescMapper(file.name, sampleEl, panelEl, statusEl);
+        };
+        reader.readAsText(file);
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const data = new Uint8Array(e.target.result);
+        const wb = XLSX.read(data, { type: "array" });
+        const firstSheet = wb.Sheets[wb.SheetNames[0]];
+        uploadedDescRows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+        uploadedDescHeaders = uploadedDescRows.length ? Object.keys(uploadedDescRows[0]) : [];
+        populateDescMapper(file.name, sampleEl, panelEl, statusEl);
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function populateDescMapper(fileName, sampleEl, panelEl, statusEl) {
+      statusEl.textContent = `File "${fileName}" dimuat (${uploadedDescRows.length} baris).`;
+      if (!uploadedDescRows.length) return;
+
+      const nameSel = document.getElementById("descMapNameCol");
+      const subjSel = document.getElementById("descMapSubjCol");
+      const textSel = document.getElementById("descMapTextCol");
+
+      const guessedName = uploadedDescHeaders.find((h) => /nama|siswa|peserta/i.test(h)) || "";
+      const guessedSubj = uploadedDescHeaders.find((h) => /mapel|mata\s*pelajaran|pelajaran|subjek/i.test(h)) || "";
+      const guessedText =
+        uploadedDescHeaders.find((h) => /deskripsi|capaian|kompetensi|narasi|catatan|uraian/i.test(h)) ||
+        uploadedDescHeaders[uploadedDescHeaders.length - 1] ||
+        "";
+
+      nameSel.innerHTML = `<option value="">-- Semua Siswa di Kelas --</option>` +
+        uploadedDescHeaders.map((h) => `<option value="${h}" ${h === guessedName ? "selected" : ""}>${h}</option>`).join("");
+      subjSel.innerHTML = `<option value="">-- Terapkan ke Semua Mapel Siswa --</option>` +
+        uploadedDescHeaders.map((h) => `<option value="${h}" ${h === guessedSubj ? "selected" : ""}>${h}</option>`).join("");
+      textSel.innerHTML = uploadedDescHeaders
+        .map((h) => `<option value="${h}" ${h === guessedText ? "selected" : ""}>${h}</option>`)
+        .join("");
+
+      const rawSample = String(uploadedDescRows[0]?.[guessedText] || "");
+      const cleanedSample = sanitizeMampuText(rawSample, 85);
+      sampleEl.textContent = rawSample
+        ? `Contoh hasil anti-"mampu": "${cleanedSample}"`
+        : "Pilih kolom deskripsi untuk melihat contoh hasil.";
+      panelEl.classList.remove("hidden");
+    }
+
+    function applyUploadedDescriptions() {
+      if (!uploadedDescRows.length) {
+        showToast("Belum ada file deskripsi diunggah.", true);
+        return;
+      }
+
+      const nameCol = document.getElementById("descMapNameCol").value;
+      const subjCol = document.getElementById("descMapSubjCol").value;
+      const textCol = document.getElementById("descMapTextCol").value;
+      const filterMampu = document.getElementById("autoFilterMampu")?.checked ?? true;
+
+      if (!textCol) {
+        showToast("Pilih kolom teks deskripsi terlebih dahulu.", true);
+        return;
+      }
+
+      const students = getStudentsInSelectedClass();
+      if (!students.length) {
+        showToast("Belum ada data peserta didik pada kelas aktif.", true);
+        return;
+      }
+
+      let updatedCount = 0;
+
+      uploadedDescRows.forEach((row) => {
+        const rawDesc = String(row[textCol] || "").trim();
+        if (!rawDesc) return;
+
+        const targetName = nameCol ? String(row[nameCol] || "").trim().toLowerCase() : "";
+        const targetSubjRaw = subjCol ? String(row[subjCol] || "").trim() : "";
+
+        const matchedStudents = targetName
+          ? students.filter((s) => s.name.toLowerCase().includes(targetName) || targetName.includes(s.name.toLowerCase()))
+          : students;
+
+        matchedStudents.forEach((st) => {
+          st.descriptions = st.descriptions || {};
+          const gradeSubjs = Object.keys(st.grades || {}).filter((sub) => !isSummaryRowLabel(sub));
+
+          let matchedSubjects = gradeSubjs;
+          if (targetSubjRaw) {
+            const exactOrPartial = gradeSubjs.filter(
+              (sub) =>
+                sub.toLowerCase() === targetSubjRaw.toLowerCase() ||
+                sub.toLowerCase().includes(targetSubjRaw.toLowerCase()) ||
+                targetSubjRaw.toLowerCase().includes(sub.toLowerCase())
+            );
+            if (exactOrPartial.length) {
+              matchedSubjects = exactOrPartial;
+            } else {
+              if (!state.subjects.includes(targetSubjRaw)) state.subjects.push(targetSubjRaw);
+              matchedSubjects = [targetSubjRaw];
+            }
+          }
+
+          matchedSubjects.forEach((sub) => {
+            const score = Number(st.grades?.[sub] ?? 85);
+            const finalDesc = filterMampu ? sanitizeMampuText(rawDesc, score) : rawDesc;
+            st.descriptions[sub] = finalDesc;
+            updatedCount++;
+          });
+        });
+      });
+
+      saveState();
+      renderMasterSubjects();
+      renderDescriptionsList();
+      showToast(`${updatedCount} deskripsi berhasil diterapkan (kata "mampu" disaring otomatis).`);
+    }
+
+    function cleanExistingDescriptionsMampu() {
+      const students = getStudentsInSelectedClass();
+      let cleaned = 0;
+      students.forEach((st) => {
+        st.descriptions = st.descriptions || {};
+        Object.entries(st.grades || {})
+          .filter(([sub]) => !isSummaryRowLabel(sub))
+          .forEach(([sub, score]) => {
+            const current = st.descriptions[sub] || buildSmartDescription(st.name, sub, Number(score));
+            const next = sanitizeMampuText(current, Number(score));
+            if (next !== current || !st.descriptions[sub]) {
+              st.descriptions[sub] = next;
+              cleaned++;
+            }
+          });
+      });
+      saveState();
+      renderDescriptionsList();
+      showToast(`Pemeriksaan selesai: ${cleaned} deskripsi diperbarui tanpa kata "mampu".`);
+    }
+
     function generateAllDescriptions() {
       const students = getStudentsInSelectedClass();
+      const filterMampu = document.getElementById("autoFilterMampu")?.checked ?? true;
       students.forEach((st) => {
         st.descriptions = st.descriptions || {};
         Object.entries(st.grades || {})
           .filter(([sub]) => !isSummaryRowLabel(sub))
           .forEach(([sub, val]) => {
-            st.descriptions[sub] = buildSmartDescription(st.name, sub, Number(val));
+            const raw = buildSmartDescription(st.name, sub, Number(val));
+            st.descriptions[sub] = filterMampu ? sanitizeMampuText(raw, Number(val)) : raw;
           });
       });
       saveState();
@@ -1133,6 +1372,7 @@
     function renderDescriptionsList() {
       const wrap = document.getElementById("descriptionsList");
       const students = getStudentsInSelectedClass();
+      const filterMampu = document.getElementById("autoFilterMampu")?.checked ?? true;
       if (!students.length) {
         wrap.innerHTML = `<div class="bg-white rounded-2xl p-6 border border-slate-200 text-xs text-slate-400">Belum ada data siswa.</div>`;
         return;
@@ -1148,7 +1388,8 @@
             </div>
             <div class="space-y-2 text-xs">
               ${entries.map(([sub, score]) => {
-                const desc = st.descriptions?.[sub] || buildSmartDescription(st.name, sub, Number(score));
+                const baseDesc = st.descriptions?.[sub] || buildSmartDescription(st.name, sub, Number(score));
+                const desc = filterMampu ? sanitizeMampuText(baseDesc, Number(score)) : baseDesc;
                 const isApproved = !!st.approved?.[sub];
                 return `
                   <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-2">
@@ -1294,6 +1535,7 @@
       const doc = new jsPDF({ unit: "mm", format: "a4" });
       const cls = getClassById(st.classId);
       const bwWatermark = await buildGrayscaleWatermarkDataUrl(state.school.logoDataUrl);
+      const filterMampu = state.autoFilterMampu !== false;
 
       const applyWatermarkAllPages = () => {
         const totalPages = doc.getNumberOfPages();
@@ -1337,12 +1579,16 @@
       doc.text("LAPORAN HASIL BELAJAR", 105, 35, { align: "center" });
 
       const gradeEntries = Object.entries(st.grades || {}).filter(([sub]) => !isSummaryRowLabel(sub));
-      const mainRows = gradeEntries.map(([sub, val], idx) => [
-        String(idx + 1),
-        sub,
-        String(val),
-        st.descriptions?.[sub] || buildSmartDescription(st.name, sub, Number(val)),
-      ]);
+      const mainRows = gradeEntries.map(([sub, val], idx) => {
+        const rawDesc = st.descriptions?.[sub] || buildSmartDescription(st.name, sub, Number(val));
+        const finalDesc = filterMampu ? sanitizeMampuText(rawDesc, Number(val)) : rawDesc;
+        return [
+          String(idx + 1),
+          sub,
+          String(val),
+          finalDesc,
+        ];
+      });
 
       doc.autoTable({
         startY: 38,
@@ -1423,7 +1669,7 @@
       }
 
       const att = st.attendance || { sick: 0, permit: 0, absent: 0 };
-      const attTable = doc.autoTable({
+      doc.autoTable({
         startY: yCursor,
         margin: { left: 14 },
         tableWidth: 52,
@@ -1483,21 +1729,17 @@
         },
       });
 
-      // Jarak lega (11 mm) di bawah tabel agar Orang Tua/Wali tidak menempel pada garis tabel
-      const attBottom = doc.lastAutoTable?.finalY || yCursor + 22;
-      const upperBlockBottom = Math.max(attBottom, noteTable?.finalY || yCursor + 22);
+      const upperBlockBottom = Math.max(doc.lastAutoTable?.finalY || yCursor + 22, noteTable?.finalY || yCursor + 22);
       const rowTopY = upperBlockBottom + 11;
 
       doc.setFont("helvetica", "normal");
       doc.setFontSize(8);
 
-      // Kiri: Orang Tua/Wali (sejajar dengan baris label kanan)
       const leftLabelStartY = state.school.reportDatePlace ? rowTopY + 4.2 : rowTopY;
       doc.text("Mengetahui,", 18, leftLabelStartY);
       doc.text("Orang Tua/Wali", 18, leftLabelStartY + 4.2);
       doc.text("______________________", 18, rowTopY + 23);
 
-      // Kanan: Tanggal & Wali Kelas
       const rightSignX = 130;
       let waliCursorY = rowTopY;
       if (state.school.reportDatePlace) {
@@ -1511,7 +1753,6 @@
       doc.setFont("helvetica", "normal");
       doc.text(`NIP : ${cls.homeroomNip || ""}`, rightSignX, waliNameY + 4.2);
 
-      // Bawah: Kepala Sekolah
       const kepsekY = waliNameY + 11.5;
       const kepsekX = 82;
       doc.text("Mengetahui,", kepsekX, kepsekY);
@@ -1726,6 +1967,8 @@
       document.getElementById("principalNip").value = state.school.principalNip || "";
       document.getElementById("enableRanking").checked = state.enableRanking !== false;
       document.getElementById("tieMethod").value = state.tieMethod || "competition";
+      const cbMampu = document.getElementById("autoFilterMampu");
+      if (cbMampu) cbMampu.checked = state.autoFilterMampu !== false;
       renderLogoPreview();
     }
 
