@@ -149,8 +149,8 @@
     <section id="tab-school" class="tab-content hidden space-y-6">
       <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
         <div class="border-b border-slate-100 pb-3">
-          <h2 class="text-lg font-bold text-navy-900">Identitas Sekolah &amp; Tahun Pelajaran</h2>
-          <p class="text-xs text-slate-500">Informasi sekolah, logo watermark hitam putih, dan tanggal penerbitan rapor.</p>
+          <h2 class="text-lg font-bold text-navy-900">Identitas Satuan Pendidikan &amp; Tahun Pelajaran</h2>
+          <p class="text-xs text-slate-500">Pelaporan berbasis capaian kompetensi per fase (Fase E kelas X &amp; Fase F kelas XI–XII), logo watermark hitam putih, dan tanggal penerbitan rapor.</p>
         </div>
 
         <div class="grid md:grid-cols-2 gap-4 text-sm">
@@ -183,8 +183,11 @@
             </select>
           </div>
           <div>
-            <label class="block font-medium text-slate-700 mb-1">KKM / KKTP Acuan</label>
-            <input id="kkmScore" type="number" min="0" max="100" value="75" class="w-full rounded-xl border-slate-300 border px-3.5 py-2" />
+            <label class="block font-medium text-slate-700 mb-1">Sertakan Bagian P5 di Rapor PDF</label>
+            <select id="includeP5InPdf" class="w-full rounded-xl border-slate-300 border px-3.5 py-2 bg-white">
+              <option value="yes">Ya (Jika P5 diisi pada siswa)</option>
+              <option value="no">Tidak (Intrakurikuler saja)</option>
+            </select>
           </div>
           <div>
             <label class="block font-medium text-slate-700 mb-1">Kepala Sekolah (Arsip Internal)</label>
@@ -212,16 +215,16 @@
       <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
         <div class="border-b border-slate-100 pb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-lg font-bold text-navy-900">Daftar Jenjang, Jurusan, Kelas &amp; Wali Kelas</h2>
+            <h2 class="text-lg font-bold text-navy-900">Daftar Jenjang, Jurusan, Kelas &amp; Fase</h2>
             <p class="text-xs text-slate-500">
-              Kelas X umum/peminatan; Kelas XI dan XII masuk jurusan/peminatan (misalnya <strong>11 MIPA 1</strong>, <strong>11 MIPA 2</strong>, <strong>12 MIPA 1</strong>, <strong>X MIPA 3</strong>, atau format Romawi/Fase).
+              Kelas X (Fase E) dan Kelas XI–XII (Fase F) dengan pilihan rombel/jurusan (misalnya <strong>11 MIPA 1</strong>, <strong>11 MIPA 2</strong>, <strong>12 MIPA 1</strong>, <strong>X MIPA 3</strong>, atau format Romawi/Fase).
             </p>
           </div>
         </div>
 
         <!-- Generator Cepat Rombel Berdasarkan Jenjang & Jurusan -->
         <div class="bg-navy-50/70 p-4 rounded-xl border border-navy-100 space-y-3 text-xs">
-          <div class="font-bold text-navy-900">Buat Rombel Otomatis Sesuai Jenjang &amp; Jurusan</div>
+          <div class="font-bold text-navy-900">Buat Rombel Otomatis Sesuai Jenjang, Fase &amp; Jurusan</div>
           <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
             <div>
               <label class="block font-semibold text-slate-700 mb-1">Format Penamaan</label>
@@ -232,11 +235,11 @@
               </select>
             </div>
             <div>
-              <label class="block font-semibold text-slate-700 mb-1">Jenjang Kelas</label>
+              <label class="block font-semibold text-slate-700 mb-1">Jenjang &amp; Fase</label>
               <select id="genGrade" onchange="syncMajorOptions()" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white">
-                <option value="X">Kelas X (Umum)</option>
-                <option value="XI" selected>Kelas XI (Jurusan)</option>
-                <option value="XII">Kelas XII (Jurusan)</option>
+                <option value="X">Kelas X (Fase E)</option>
+                <option value="XI" selected>Kelas XI (Fase F)</option>
+                <option value="XII">Kelas XII (Fase F)</option>
               </select>
             </div>
             <div>
@@ -260,9 +263,9 @@
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Jenjang</label>
             <select id="newClassGrade" onchange="syncManualMajor()" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white">
-              <option value="X">Kelas X</option>
-              <option value="XI" selected>Kelas XI</option>
-              <option value="XII">Kelas XII</option>
+              <option value="X">Kelas X (Fase E)</option>
+              <option value="XI" selected>Kelas XI (Fase F)</option>
+              <option value="XII">Kelas XII (Fase F)</option>
             </select>
           </div>
           <div>
@@ -321,7 +324,7 @@
       <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 class="text-lg font-bold text-navy-900">Import Nilai Rapor Excel (.xlsx / .xls)</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Nilai rapor per mata pelajaran sudah fix. Template mencakup seluruh mapel kelas 10–12, daftar kelas &amp; jurusan, serta kolom Sakit, Izin, dan Alpa.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Nilai akhir per mata pelajaran sudah fix. Template mencakup seluruh mapel kelas 10–12, daftar kelas &amp; jurusan, P5, Ekstrakurikuler, serta Sakit, Izin, dan Alpa.</p>
         </div>
         <button onclick="downloadTemplateExcel()" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-900 font-bold text-xs sm:text-sm transition shrink-0">
           Unduh Template Excel Lengkap
@@ -361,7 +364,7 @@
               <select id="mapNisCol" onchange="reValidateCurrentSheet()" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white"></select>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Kolom Nilai Rapor Mata Pelajaran (Pilih &gt;= 1)</label>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Kolom Nilai Akhir Mata Pelajaran (Pilih &gt;= 1)</label>
               <div id="mapSubjectCols" class="max-h-32 overflow-y-auto border border-slate-200 rounded-xl p-2 space-y-1 bg-slate-50 text-xs"></div>
             </div>
           </div>
@@ -427,7 +430,7 @@
       <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
         <h2 class="text-lg font-bold text-navy-900">Capaian Kompetensi &amp; Predikat per Mata Pelajaran</h2>
         <p class="text-xs text-slate-500">
-          Lengkapi materi dan tujuan pembelajaran (TP) per mata pelajaran agar deskripsi capaian kompetensi sesuai konteks mapel dan nilai rapor siswa.
+          Lengkapi materi dan tujuan pembelajaran (TP) per mata pelajaran agar deskripsi merangkum bagian yang sudah dikuasai dan yang perlu ditingkatkan menggunakan bahasa positif serta memotivasi.
         </p>
 
         <div class="grid md:grid-cols-3 gap-4 text-sm bg-slate-50 p-4 rounded-xl border border-slate-200">
@@ -463,13 +466,13 @@
       <div id="descriptionsList" class="space-y-4"></div>
     </section>
 
-    <!-- ================= 4. ABSENSI & GENERATOR RAPOR PDF ================= -->
+    <!-- ================= 4. ABSENSI, P5 & GENERATOR RAPOR PDF ================= -->
     <section id="tab-reports" class="tab-content hidden space-y-6">
       <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-lg font-bold text-navy-900">Input Sakit / Izin / Alpa, Leger Excel &amp; Rapor PDF</h2>
-            <p class="text-xs text-slate-500">Input Sakit, Izin, Alpa (Tanpa Keterangan), Ekstrakurikuler, dan Catatan Wali Kelas lalu unduh Rapor PDF ber-watermark hitam putih, ZIP seluruh rapor, atau Leger Excel.</p>
+            <h2 class="text-lg font-bold text-navy-900">Input P5, Ekstrakurikuler, Sakit / Izin / Alpa &amp; Rapor PDF</h2>
+            <p class="text-xs text-slate-500">Lengkapi P5, Ekstrakurikuler, Sakit, Izin, Tanpa Keterangan (Alpa), dan Catatan Wali Kelas lalu unduh Rapor PDF Kurikulum Merdeka ber-watermark hitam putih.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <select id="reportsClassFilter" onchange="onClassFilterChanged(this.value)" class="rounded-xl border border-slate-300 px-3 py-2 bg-white text-xs font-semibold text-navy-900"></select>
@@ -495,7 +498,7 @@
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Ekstrakurikuler (Pisahkan koma, format: Nama:Predikat:Keterangan)</label>
-            <input id="metaExcul" type="text" placeholder="Contoh: Pramuka:A:Aktif kegiatan rutin, Tahfiz:B:Baik" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white" />
+            <input id="metaExcul" type="text" placeholder="Contoh: Pramuka:Sangat Baik:Aktif dalam kegiatan kepramukaan" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white" />
           </div>
           <div class="grid grid-cols-3 gap-2">
             <div>
@@ -512,16 +515,16 @@
             </div>
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Keputusan Kenaikan / Kelulusan (Opsional)</label>
-            <input id="metaPromotion" type="text" placeholder="Contoh: Naik ke Kelas 12 MIPA 1" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white" />
+            <label class="block font-semibold text-slate-700 mb-1">Projek Penguatan Profil Pelajar Pancasila (P5 — Pisahkan koma: Judul Projek:Capaian/Catatan)</label>
+            <input id="metaP5" type="text" placeholder="Contoh: Gaya Hidup Berkelanjutan:Berkembang Sesuai Harapan - Aktif memilah sampah" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white" />
           </div>
           <div class="md:col-span-2">
             <label class="block font-semibold text-slate-700 mb-1">Catatan Wali Kelas</label>
-            <textarea id="metaHomeroomNote" rows="2" placeholder="Pesan motivasi dan catatan perkembangan peserta didik..." class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white"></textarea>
+            <textarea id="metaHomeroomNote" rows="2" placeholder="Pesan positif dan memotivasi perkembangan peserta didik..." class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white"></textarea>
           </div>
           <div class="md:col-span-2 flex justify-end">
             <button onclick="saveStudentMeta()" class="px-4 py-2 rounded-xl bg-navy-900 text-gold-400 font-semibold">
-              Simpan Sakit, Izin, Alpa &amp; Catatan
+              Simpan P5, Absensi &amp; Catatan
             </button>
           </div>
         </div>
@@ -535,7 +538,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "RAPORKU_AI_STATE_V9";
+    const STORAGE_KEY = "RAPORKU_AI_STATE_V10";
 
     const DEFAULT_SUBJECTS_10_11_12 = [
       "Pendidikan Agama Islam dan Budi Pekerti",
@@ -575,7 +578,7 @@
         semester: "I (satu)",
         principalName: "",
         principalNip: "",
-        kkm: 75,
+        includeP5InPdf: "yes",
         logoDataUrl: "",
       },
       classes: [
@@ -650,8 +653,9 @@
 
     function formatClassLabel(cls) {
       if (!cls) return "-";
+      const phaseCode = cls.phase || (cls.gradeLevel === "X" ? "E" : "F");
       const majorPart = cls.major && cls.major !== "Umum" ? ` — ${cls.major}` : " — Umum";
-      return `${cls.name}${majorPart}`;
+      return `${cls.name} (Fase ${phaseCode})${majorPart}`;
     }
 
     function getStudentsInSelectedClass() {
@@ -666,7 +670,7 @@
       if (n >= 90) return "A (Sangat Baik)";
       if (n >= 80) return "B (Baik)";
       if (n >= 70) return "C (Cukup)";
-      return "D (Perlu Bimbingan)";
+      return "D (Perlu Pendampingan)";
     }
 
     function switchTab(tabId) {
@@ -854,7 +858,7 @@
       state.school.reportDatePlace = document.getElementById("reportDatePlace").value.trim();
       state.school.academicYear = document.getElementById("academicYear").value.trim() || "2026/2027";
       state.school.semester = document.getElementById("semester").value;
-      state.school.kkm = Number(document.getElementById("kkmScore").value) || 75;
+      state.school.includeP5InPdf = document.getElementById("includeP5InPdf").value || "yes";
       state.school.principalName = document.getElementById("principalName").value.trim();
       state.school.principalNip = document.getElementById("principalNip").value.trim();
       saveState();
@@ -884,7 +888,7 @@
           <tr>
             <th class="p-2.5">No</th>
             <th class="p-2.5">Kelas / Rombel</th>
-            <th class="p-2.5">Jenjang</th>
+            <th class="p-2.5">Fase</th>
             <th class="p-2.5">Jurusan</th>
             <th class="p-2.5">Wali Kelas (Arsip)</th>
             <th class="p-2.5">NIP (Arsip)</th>
@@ -897,10 +901,9 @@
               <td class="p-2.5 font-semibold">${i + 1}</td>
               <td class="p-2.5 font-bold text-navy-900">${c.name}</td>
               <td class="p-2.5">
-                <select onchange="updateClassHomeroom('${c.id}', 'gradeLevel', this.value)" class="border border-slate-300 rounded px-2 py-1 bg-white">
-                  <option value="X" ${c.gradeLevel === "X" ? "selected" : ""}>Kelas X</option>
-                  <option value="XI" ${c.gradeLevel === "XI" ? "selected" : ""}>Kelas XI</option>
-                  <option value="XII" ${c.gradeLevel === "XII" ? "selected" : ""}>Kelas XII</option>
+                <select onchange="updateClassHomeroom('${c.id}', 'phase', this.value)" class="border border-slate-300 rounded px-2 py-1 bg-white">
+                  <option value="E" ${(c.phase || (c.gradeLevel === "X" ? "E" : "F")) === "E" ? "selected" : ""}>Fase E</option>
+                  <option value="F" ${(c.phase || (c.gradeLevel === "X" ? "E" : "F")) === "F" ? "selected" : ""}>Fase F</option>
                 </select>
               </td>
               <td class="p-2.5">
@@ -954,11 +957,12 @@
           "Pendidikan Jasmani Olah Raga dan Kesehatan": 78,
           "Seni dan Prakarya": 81,
           "Informatika": 80,
+          "P5": "Gaya Hidup Berkelanjutan:Berkembang Sesuai Harapan - Aktif menjaga kebersihan lingkungan sekolah",
+          "Ekstrakurikuler": "Pramuka:Baik:Aktif mengikuti kegiatan rutin",
           "Sakit": 0,
           "Izin": 0,
           "Alpa": 0,
-          "Ekstrakurikuler": "Pramuka:A:Aktif kegiatan rutin",
-          "Catatan Wali Kelas": "Anakku, nilai hanyalah angka, tapi semangat dan karakter adalah bekal seumur hidup."
+          "Catatan Wali Kelas": "Teruslah bersemangat belajar dan kembangkan potensi dirimu pada fase ini dengan penuh percaya diri."
         }
       ];
       const ws1 = XLSX.utils.json_to_sheet(sampleRows);
@@ -970,12 +974,12 @@
       const clsRows = state.classes.map((c, idx) => ({
         No: idx + 1,
         "Kelas / Rombel": c.name,
-        "Jenjang": c.gradeLevel || "-",
+        "Fase": c.phase || (c.gradeLevel === "X" ? "E" : "F"),
         "Jurusan": c.major || "-"
       }));
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(clsRows), "Kelas_Jurusan");
 
-      XLSX.writeFile(wb, "Template_Raporku_AI_Kelas_Jurusan.xlsx");
+      XLSX.writeFile(wb, "Template_Raporku_AI_Kurikulum_Merdeka.xlsx");
       showToast("Template Excel berhasil diunduh.");
     }
 
@@ -1028,7 +1032,7 @@
       const nonSubjectCols = new Set([
         guessedName,
         guessedNis,
-        ...headers.filter((h) => /^(no|kelas|jurusan|sakit|izin|alpa|ekstrakurikuler|catatan)/i.test(h.trim())),
+        ...headers.filter((h) => /^(no|kelas|jurusan|p5|sakit|izin|alpa|ekstrakurikuler|catatan)/i.test(h.trim())),
       ]);
 
       subjWrap.innerHTML = headers.map((h) => {
@@ -1049,7 +1053,7 @@
       const validRows = sheet.rows.filter((r) => String(r[nameCol] || "").trim() !== "");
       if (!nameCol || checkedSubjs.length === 0 || validRows.length === 0) {
         box.className = "p-4 rounded-xl text-xs bg-amber-50 border border-amber-200 text-amber-900";
-        box.textContent = "Pastikan kolom Nama Peserta Didik terisi dan minimal 1 kolom nilai mata pelajaran dipilih.";
+        box.textContent = "Pastikan kolom Nama Peserta Didik terisi dan minimal 1 kolom nilai akhir mata pelajaran dipilih.";
       } else {
         box.className = "p-4 rounded-xl text-xs bg-emerald-50 border border-emerald-200 text-emerald-900";
         box.textContent = `Siap diimport: ${validRows.length} peserta didik dengan ${checkedSubjs.length} mata pelajaran (${checkedSubjs.join(", ")}).`;
@@ -1110,9 +1114,9 @@
               permit: Number(r["Izin"] ?? 0) || 0,
               absent: Number(r["Alpa"] ?? 0) || 0,
             },
+            p5Text: String(r["P5"] || "").trim(),
             exculText: String(r["Ekstrakurikuler"] || "").trim(),
             homeroomNote: String(r["Catatan Wali Kelas"] || "").trim(),
-            promotionStatus: "",
             descriptions: {},
             approved: {},
           };
@@ -1266,20 +1270,20 @@
       saveState();
     }
 
+    // Bahasa umpan balik positif & memotivasi sesuai Kurikulum Merdeka
     function buildSmartDescription(studentName, subject, score) {
       const meta = state.subjectMeta[subject] || {};
-      const topicText = meta.topic ? ` materi ${meta.topic}` : "";
-      const tpText = meta.tp ? ` ${meta.tp}` : "";
+      const ctx = meta.topic ? ` pada materi ${meta.topic}${meta.tp ? ` (${meta.tp})` : ""}` : (meta.tp ? ` pada ${meta.tp}` : "");
       if (score >= 90) {
-        return `${studentName} menunjukkan pemahaman sangat baik dalam${topicText}${tpText} dengan capaian nilai ${score} (${getPredicate(score)}).`;
+        return `${studentName} sudah sangat menguasai${ctx} dengan baik dan konsisten; terus pertahankan semangat belajar dan berbagi wawasan positif di kelas.`;
       }
       if (score >= 80) {
-        return `${studentName} menunjukkan pemahaman baik dalam${topicText}${tpText} dengan capaian nilai ${score} (${getPredicate(score)}).`;
+        return `${studentName} sudah menguasai${ctx} dengan baik, serta berpeluang meningkatkan ketelitian pada analisis lanjutan agar capaian semakin optimal.`;
       }
       if (score >= 70) {
-        return `${studentName} menunjukkan pemahaman cukup dalam${topicText}${tpText} dengan capaian nilai ${score} (${getPredicate(score)}) dan perlu latihan lanjutan.`;
+        return `${studentName} sudah memahami dasar${ctx} dengan cukup baik, dan perlu meningkatkan latihan mandiri secara rutin agar penguasaan semakin mantap.`;
       }
-      return `${studentName} membutuhkan bimbingan dalam${topicText}${tpText} pada capaian nilai ${score} (${getPredicate(score)}).`;
+      return `${studentName} telah menunjukkan usaha belajar${ctx}, dan perlu meningkatkan pendampingan serta latihan terarah agar capaian kompetensi berkembang lebih baik.`;
     }
 
     function generateAllDescriptions() {
@@ -1331,7 +1335,7 @@
                 return `
                   <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-2">
                     <div class="flex-1">
-                      <div class="font-semibold text-navy-900">${sub} — Nilai: ${score} (${getPredicate(score)})</div>
+                      <div class="font-semibold text-navy-900">${sub} — Nilai Akhir: ${score}</div>
                       <p class="text-slate-600 mt-0.5">${desc}</p>
                     </div>
                     <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 ${
@@ -1402,8 +1406,8 @@
       document.getElementById("metaSick").value = att.sick ?? 0;
       document.getElementById("metaPermit").value = att.permit ?? 0;
       document.getElementById("metaAbsent").value = att.absent ?? 0;
+      document.getElementById("metaP5").value = st.p5Text || "";
       document.getElementById("metaExcul").value = st.exculText || "";
-      document.getElementById("metaPromotion").value = st.promotionStatus || "";
       document.getElementById("metaHomeroomNote").value = st.homeroomNote || "";
     }
 
@@ -1419,12 +1423,12 @@
         permit: Number(document.getElementById("metaPermit").value) || 0,
         absent: Number(document.getElementById("metaAbsent").value) || 0,
       };
+      st.p5Text = document.getElementById("metaP5").value.trim();
       st.exculText = document.getElementById("metaExcul").value.trim();
-      st.promotionStatus = document.getElementById("metaPromotion").value.trim();
       st.homeroomNote = document.getElementById("metaHomeroomNote").value.trim();
       saveState();
       renderReportsTab();
-      showToast(`Data absensi & catatan ${st.name} tersimpan.`);
+      showToast(`Data P5, absensi & catatan ${st.name} tersimpan.`);
     }
 
     // ================= WATERMARK LOGO HITAM PUTIH UNTUK PDF =================
@@ -1468,11 +1472,12 @@
       doc.restoreGraphicsState();
     }
 
-    // ================= FORMAT RAPOR SESUAI FOTO + WATERMARK HITAM PUTIH =================
+    // ================= FORMAT RAPOR KURIKULUM MERDEKA + WATERMARK HITAM PUTIH =================
     async function createStudentReportDoc(st) {
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ unit: "mm", format: "a4" });
       const cls = getClassById(st.classId);
+      const phaseCode = cls.phase || (cls.gradeLevel === "X" ? "E" : "F");
       const bwWatermark = await buildGrayscaleWatermarkDataUrl(state.school.logoDataUrl);
 
       const applyWatermarkAllPages = () => {
@@ -1483,7 +1488,7 @@
         }
       };
 
-      // Identitas Kiri & Kanan
+      // 1. Identitas Peserta Didik & Satuan Pendidikan (Tanpa KKM)
       doc.setFontSize(8.5);
       doc.setFont("helvetica", "normal");
 
@@ -1502,7 +1507,7 @@
 
       const rightLabels = [
         ["Kelas", cls.name || "-"],
-        ["Fase", cls.phase || (cls.gradeLevel === "X" ? "E" : "F")],
+        ["Fase", phaseCode],
         ["Semester", state.school.semester || "I (satu)"],
         ["Tahun Pelajaran", state.school.academicYear || "2026/2027"],
       ];
@@ -1513,12 +1518,11 @@
         doc.text(`:  ${v}`, 154, y);
       });
 
-      // Judul Tengah
       doc.setFontSize(10.5);
       doc.setFont("helvetica", "bold");
       doc.text("LAPORAN HASIL BELAJAR", 105, 35, { align: "center" });
 
-      // Tabel Mata Pelajaran & Capaian Kompetensi
+      // 2. Tabel Nilai Akhir & Capaian Kompetensi Mata Pelajaran (Tanpa KKM)
       const gradeEntries = Object.entries(st.grades || {});
       const mainRows = gradeEntries.map(([sub, val], idx) => [
         String(idx + 1),
@@ -1556,8 +1560,54 @@
         },
       });
 
-      // Tabel Ekstrakurikuler (jika diisi)
       let yCursor = (doc.lastAutoTable?.finalY || 120) + 6;
+
+      // 3. Laporan Projek Penguatan Profil Pelajar Pancasila (P5) jika diaktifkan & terisi
+      const p5Items = (state.school.includeP5InPdf !== "no" ? String(st.p5Text || "") : "")
+        .split(",")
+        .map((part) => part.trim())
+        .filter(Boolean)
+        .map((part, idx) => {
+          const [projek, capaian] = part.split(":");
+          return [String(idx + 1), projek || "-", capaian || "-"];
+        });
+
+      if (p5Items.length) {
+        if (yCursor > 235) {
+          doc.addPage();
+          yCursor = 16;
+        }
+        doc.autoTable({
+          startY: yCursor,
+          margin: { left: 14, right: 14 },
+          head: [["No", "Projek Penguatan Profil Pelajar Pancasila (P5)", "Capaian / Uraian Perkembangan"]],
+          body: p5Items,
+          theme: "grid",
+          styles: {
+            font: "helvetica",
+            fontSize: 7.5,
+            cellPadding: 1.8,
+            lineColor: [90, 90, 90],
+            lineWidth: 0.2,
+            textColor: [20, 20, 20],
+            fillColor: false,
+          },
+          headStyles: {
+            fillColor: [235, 238, 242],
+            textColor: [15, 23, 42],
+            fontStyle: "bold",
+            halign: "center",
+          },
+          columnStyles: {
+            0: { cellWidth: 10, halign: "center" },
+            1: { cellWidth: 62 },
+            2: { cellWidth: 110 },
+          },
+        });
+        yCursor = (doc.lastAutoTable?.finalY || yCursor) + 6;
+      }
+
+      // 4. Ekstrakurikuler
       const exculItems = String(st.exculText || "")
         .split(",")
         .map((part) => part.trim())
@@ -1568,7 +1618,7 @@
         });
 
       if (exculItems.length) {
-        if (yCursor > 240) {
+        if (yCursor > 235) {
           doc.addPage();
           yCursor = 16;
         }
@@ -1603,7 +1653,7 @@
         yCursor = (doc.lastAutoTable?.finalY || yCursor) + 6;
       }
 
-      // Bagian Bawah: Ketidakhadiran, Catatan Wali Kelas & Tanda Tangan
+      // 5. Ketidakhadiran, Catatan Wali Kelas & 6. Pengesahan (Nama Wali Kelas & Kepala Sekolah dikosongkan)
       if (yCursor > 215) {
         doc.addPage();
         yCursor = 18;
@@ -1643,7 +1693,7 @@
 
       const noteText = st.homeroomNote
         ? `"${st.homeroomNote}"`
-        : "Pertahankan prestasi belajar, tingkatkan kedisiplinan, dan terus kembangkan potensi diri.";
+        : "Teruslah bersemangat belajar dan kembangkan potensi dirimu pada fase ini dengan penuh percaya diri.";
 
       doc.autoTable({
         startY: yCursor,
@@ -1670,7 +1720,7 @@
         },
       });
 
-      // 1) Wali Kelas (Kanan Atas — tanpa nama tercetak)
+      // Wali Kelas (Kanan Atas — tanpa nama tercetak)
       doc.setFont("helvetica", "normal");
       doc.setFontSize(8);
       if (state.school.reportDatePlace) {
@@ -1679,13 +1729,13 @@
       doc.text("Wali Kelas", 142, yCursor + 6);
       doc.text("NIP :", 142, yCursor + 28);
 
-      // 2) Orang Tua/Wali (Kiri Bawah)
+      // Orang Tua/Wali (Kiri Bawah)
       const ortuY = yCursor + 34;
       doc.text("Mengetahui,", 14, ortuY);
       doc.text("Orang Tua/Wali", 14, ortuY + 4);
       doc.text("______________________", 14, ortuY + 24);
 
-      // 3) Kepala Sekolah (Tengah/Bawah — tanpa nama tercetak)
+      // Kepala Sekolah (Tengah/Bawah — tanpa nama tercetak)
       const kepsekY = yCursor + 34;
       doc.text("Mengetahui,", 86, kepsekY);
       doc.text("Kepala Sekolah", 86, kepsekY + 4);
@@ -1798,10 +1848,11 @@
       schoolCell.alignment = { vertical: "middle", horizontal: "center" };
       ws.getRow(2).height = 20;
 
+      const phaseCode = cls.phase || (cls.gradeLevel === "X" ? "E" : "F");
       const infoRows = [
         ["Tahun Pelajaran", `: ${state.school.academicYear || "-"}`, "Kelas / Jurusan", `: ${formatClassLabel(cls)}`],
-        ["Semester", `: ${state.school.semester || "-"}`, "Fase / Tingkat", `: ${cls.phase || (cls.gradeLevel === "X" ? "E" : "F")}`],
-        ["Alamat Sekolah", `: ${state.school.address || "-"}`, "KKM / KKTP", `: ${state.school.kkm ?? 75}`],
+        ["Semester", `: ${state.school.semester || "-"}`, "Fase", `: Fase ${phaseCode}`],
+        ["Alamat Sekolah", `: ${state.school.address || "-"}`, "Penilaian", `: Capaian Kompetensi (Tanpa KKM)`],
         ["Tanggal Cetak", `: ${state.school.reportDatePlace || new Date().toLocaleDateString("id-ID")}`, "Jumlah Siswa", `: ${students.length}`],
       ];
 
@@ -1871,7 +1922,6 @@
         const att = st.attendance || { sick: 0, permit: 0, absent: 0 };
         const ketParts = [];
         if (isMissingSome) ketParts.push("Ada nilai kosong");
-        if (st.promotionStatus) ketParts.push(st.promotionStatus);
         if (att.sick || att.permit || att.absent) {
           ketParts.push(`S:${att.sick || 0} I:${att.permit || 0} A:${att.absent || 0}`);
         }
@@ -1958,17 +2008,16 @@
         to: { row: lastDataRow, column: totalCols },
       };
 
-      const kkm = Number(state.school.kkm) || 75;
       ws.addConditionalFormatting({
         ref: `${firstSubjLetter}${firstDataRow}:${lastSubjLetter}${lastDataRow}`,
         rules: [
           {
             type: "cellIs",
             operator: "lessThan",
-            formulae: [kkm],
+            formulae: [70],
             style: {
-              fill: { type: "pattern", pattern: "solid", bgColor: { argb: "FFFEE2E2" } },
-              font: { color: { argb: "FF991B1B" }, bold: true },
+              fill: { type: "pattern", pattern: "solid", bgColor: { argb: "FFFEF3C7" } },
+              font: { color: { argb: "FF92400E" }, bold: true },
             },
           },
           {
@@ -2021,6 +2070,7 @@
           "NIPD/NISN": st.nis || "",
           "Nama Peserta Didik": st.name,
           "Kelas": cls.name,
+          "Fase": cls.phase || (cls.gradeLevel === "X" ? "E" : "F"),
           "Jurusan": cls.major || "Umum",
           "Rata-Rata": Number(Number(st.average || 0).toFixed(2)),
           "Predikat": st.predicate || getPredicate(st.average),
@@ -2084,7 +2134,7 @@
       document.getElementById("reportDatePlace").value = state.school.reportDatePlace || "";
       document.getElementById("academicYear").value = state.school.academicYear || "2026/2027";
       document.getElementById("semester").value = state.school.semester || "I (satu)";
-      document.getElementById("kkmScore").value = state.school.kkm ?? 75;
+      document.getElementById("includeP5InPdf").value = state.school.includeP5InPdf || "yes";
       document.getElementById("principalName").value = state.school.principalName || "";
       document.getElementById("principalNip").value = state.school.principalNip || "";
       document.getElementById("enableRanking").checked = state.enableRanking !== false;
